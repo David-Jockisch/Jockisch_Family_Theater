@@ -8,6 +8,8 @@ import wizardingWorld from "./wizarding-world.js";
 import jurassicUniverse from "./jurassic-universe.js";
 import doomsdayEssentials from "./doomsday-essential.js";
 
+import starWarsJourney from "./star-wars-journey.js";
+
 const playlistLibrary = [
   doomsdayPrep,
   doomsdayEssentials,
@@ -17,7 +19,8 @@ const playlistLibrary = [
   spiderVerse,
   wizardingWorld,
   worldWarII,
-  jurassicUniverse
+  jurassicUniverse,
+  starWarsJourney
 ];
 
 export default playlistLibrary;
