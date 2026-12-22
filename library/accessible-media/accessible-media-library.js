@@ -327,6 +327,234 @@ const accessibleMediaLibrary = [
     provider: "Upcoming",
     poster: "/assets/posters/movies/the-hunger-games/the-hunger-games-sunrise-on-the-reaping.jpg"
   }
+,
+
+  // Star Wars — accessible via Disney+ (physical copies retain priority).
+
+  {
+    id: "star-wars",
+    mediaType: "movie",
+    title: "Episode IV – A New Hope",
+    year: "1977",
+    provider: "Disney+",
+    poster: "/assets/posters/movies/star-wars/star-wars.jpg"
+  },
+
+  {
+    id: "the-empire-strikes-back",
+    mediaType: "movie",
+    title: "Episode V – The Empire Strikes Back",
+    year: "1980",
+    provider: "Disney+",
+    poster: "/assets/posters/movies/star-wars/the-empire-strikes-back.jpg"
+  },
+
+  {
+    id: "return-of-the-jedi",
+    mediaType: "movie",
+    title: "Episode VI – Return of the Jedi",
+    year: "1983",
+    provider: "Disney+",
+    poster: "/assets/posters/movies/star-wars/return-of-the-jedi.jpg"
+  },
+
+  {
+    id: "star-wars-episode-i-the-phantom-menace",
+    mediaType: "movie",
+    title: "Episode I – The Phantom Menace",
+    year: "1999",
+    provider: "Disney+",
+    poster: "/assets/posters/movies/star-wars/star-wars-episode-i-the-phantom-menace.jpg"
+  },
+
+  {
+    id: "star-wars-episode-ii-attack-of-the-clones",
+    mediaType: "movie",
+    title: "Episode II – Attack of the Clones",
+    year: "2002",
+    provider: "Disney+",
+    poster: "/assets/posters/movies/star-wars/star-wars-episode-ii-attack-of-the-clones.jpg"
+  },
+
+  {
+    id: "star-wars-episode-iii-revenge-of-the-sith",
+    mediaType: "movie",
+    title: "Episode III – Revenge of the Sith",
+    year: "2005",
+    provider: "Disney+",
+    poster: "/assets/posters/movies/star-wars/star-wars-episode-iii-revenge-of-the-sith.jpg"
+  },
+
+  {
+    id: "star-wars-the-clone-wars-movie",
+    mediaType: "movie",
+    title: "The Clone Wars (animated film)",
+    year: "2008",
+    provider: "Disney+",
+    poster: "/assets/posters/movies/star-wars/star-wars-the-clone-wars-movie.jpg"
+  },
+
+  {
+    id: "star-wars-the-clone-wars",
+    mediaType: "series",
+    title: "The Clone Wars",
+    year: "2008",
+    provider: "Disney+",
+    poster: "/assets/posters/shows/star-wars/star-wars-the-clone-wars.jpg"
+  },
+
+  {
+    id: "tales-of-the-jedi",
+    mediaType: "series",
+    title: "Tales of the Jedi",
+    year: "2022",
+    provider: "Disney+",
+    poster: "/assets/posters/shows/star-wars/tales-of-the-jedi.jpg"
+  },
+
+  {
+    id: "star-wars-the-bad-batch",
+    mediaType: "series",
+    title: "The Bad Batch",
+    year: "2021",
+    provider: "Disney+",
+    poster: "/assets/posters/shows/star-wars/star-wars-the-bad-batch.jpg"
+  },
+
+  {
+    id: "maul-shadow-lord",
+    mediaType: "series",
+    title: "Maul – Shadow Lord",
+    year: "2026",
+    provider: "Disney+",
+    poster: "/assets/posters/shows/star-wars/maul-shadow-lord.jpg"
+  },
+
+  {
+    id: "solo-a-star-wars-story",
+    mediaType: "movie",
+    title: "Solo: A Star Wars Story",
+    year: "2018",
+    provider: "Disney+",
+    poster: "/assets/posters/movies/star-wars/solo-a-star-wars-story.jpg"
+  },
+
+  {
+    id: "obi-wan-kenobi",
+    mediaType: "series",
+    title: "Obi-Wan Kenobi",
+    year: "2022",
+    provider: "Disney+",
+    poster: "/assets/posters/shows/star-wars/obi-wan-kenobi.jpg"
+  },
+
+  {
+    id: "star-wars-rebels",
+    mediaType: "series",
+    title: "Star Wars Rebels",
+    year: "2014",
+    provider: "Disney+",
+    poster: "/assets/posters/shows/star-wars/star-wars-rebels.jpg"
+  },
+
+  {
+    id: "andor",
+    mediaType: "series",
+    title: "Andor",
+    year: "2022",
+    provider: "Disney+",
+    poster: "/assets/posters/shows/star-wars/andor.jpg"
+  },
+
+  {
+    id: "rogue-one-a-star-wars-story",
+    mediaType: "movie",
+    title: "Rogue One: A Star Wars Story",
+    year: "2016",
+    provider: "Disney+",
+    poster: "/assets/posters/movies/star-wars/rogue-one-a-star-wars-story.jpg"
+  },
+
+  {
+    id: "the-mandalorian",
+    mediaType: "series",
+    title: "The Mandalorian",
+    year: "2019",
+    provider: "Disney+",
+    poster: "/assets/posters/shows/star-wars/the-mandalorian.jpg"
+  },
+
+  {
+    id: "the-book-of-boba-fett",
+    mediaType: "series",
+    title: "The Book of Boba Fett",
+    year: "2021",
+    provider: "Disney+",
+    poster: "/assets/posters/shows/star-wars/the-book-of-boba-fett.jpg"
+  },
+
+  {
+    id: "ahsoka",
+    mediaType: "series",
+    title: "Ahsoka",
+    year: "2023",
+    provider: "Disney+",
+    poster: "/assets/posters/shows/star-wars/ahsoka.jpg"
+  },
+
+  {
+    id: "skeleton-crew",
+    mediaType: "series",
+    title: "Skeleton Crew",
+    year: "2024",
+    provider: "Disney+",
+    poster: "/assets/posters/shows/star-wars/skeleton-crew.jpg"
+  },
+
+  {
+    id: "the-mandalorian-and-grogu",
+    mediaType: "movie",
+    title: "The Mandalorian and Grogu",
+    year: "2026",
+    provider: "Disney+",
+    poster: "/assets/posters/movies/star-wars/the-mandalorian-and-grogu.jpg"
+  },
+
+  {
+    id: "star-wars-the-force-awakens",
+    mediaType: "movie",
+    title: "Episode VII – The Force Awakens",
+    year: "2015",
+    provider: "Disney+",
+    poster: "/assets/posters/movies/star-wars/star-wars-the-force-awakens.jpg"
+  },
+
+  {
+    id: "star-wars-the-last-jedi",
+    mediaType: "movie",
+    title: "Episode VIII – The Last Jedi",
+    year: "2017",
+    provider: "Disney+",
+    poster: "/assets/posters/movies/star-wars/star-wars-the-last-jedi.jpg"
+  },
+
+  {
+    id: "star-wars-the-rise-of-skywalker",
+    mediaType: "movie",
+    title: "Episode IX – The Rise of Skywalker",
+    year: "2019",
+    provider: "Disney+",
+    poster: "/assets/posters/movies/star-wars/star-wars-the-rise-of-skywalker.jpg"
+  },
+
+  {
+    id: "the-acolyte",
+    mediaType: "series",
+    title: "The Acolyte",
+    year: "2024",
+    provider: "Disney+",
+    poster: "/assets/posters/shows/star-wars/the-acolyte.jpg"
+  }
 
 ];
 

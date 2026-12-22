@@ -2848,3 +2848,28 @@ button {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* Keep playlist titles in the flexible column regardless of artwork or badge. */
+.playlist-item,
+.playlist-item.special {
+  grid-template-columns: 2rem 3.2rem minmax(0, 1fr) auto;
+  grid-template-areas: "status poster copy badge";
+}
+.playlist-item.special { grid-template-columns: 2rem 3.2rem minmax(0, 1fr); grid-template-areas: "status poster copy"; }
+.playlist-item-status { grid-area: status; align-self: center; }
+.playlist-item > img { grid-area: poster; align-self: center; }
+.playlist-item-copy { grid-area: copy; min-width: 0; }
+.playlist-item .availability-badge { grid-area: badge; max-width: 100%; white-space: normal; justify-self: start; }
+.playlist-item.no-poster { grid-template-columns: 2rem minmax(0, 1fr) auto; grid-template-areas: "status copy badge"; }
+.playlist-item.special.no-poster { grid-template-columns: 2rem minmax(0, 1fr); grid-template-areas: "status copy"; }
+.up-next-hero .up-next-main.no-poster { grid-template-columns: minmax(0, 1fr); }
+.up-next-main > div { min-width: 0; overflow-wrap: break-word; }
+.playlist-item-copy strong, .playlist-item-copy span { overflow-wrap: break-word; }
+@media (max-width: 44rem) {
+  .playlist-item { grid-template-columns: 1.75rem 2.8rem minmax(0, 1fr); grid-template-areas: "status poster copy" "status poster badge"; row-gap: .4rem; }
+  .playlist-item.no-poster { grid-template-columns: 1.75rem minmax(0, 1fr); grid-template-areas: "status copy" "status badge"; }
+  .playlist-item.special { grid-template-columns: 1.75rem 2.8rem minmax(0, 1fr); grid-template-areas: "status poster copy"; }
+  .playlist-item.special.no-poster { grid-template-columns: 1.75rem minmax(0, 1fr); grid-template-areas: "status copy"; }
+  .playlist-item .availability-badge { grid-area: badge; }
+}

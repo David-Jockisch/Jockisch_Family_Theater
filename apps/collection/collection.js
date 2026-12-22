@@ -2028,7 +2028,7 @@ function renderPlaylistItemsBySection(
         ${sectionHeading}
 
         <li
-          class="playlist-item ${state} ${item.displayType === "special" ? "special" : ""}"
+          class="playlist-item ${state} ${item.displayType === "special" ? "special" : ""} ${item.poster ? "" : "no-poster"}"
           data-playlist-index="${index}"
           tabindex="0"
           aria-label="${escapeHtml(item.title)}. Press and hold for actions."
@@ -2133,7 +2133,7 @@ function showPlaylistDetail(playlist) {
                   <div class="up-next-hero-copy">
                     <p class="eyebrow">Up Next</p>
 
-                    <div class="up-next-main">
+                    <div class="up-next-main ${currentItem.poster ? "" : "no-poster"}">
                       ${
                         currentItem.poster
                           ? `<img src="${escapeHtml(assetPath(currentItem.poster))}" alt="">`
