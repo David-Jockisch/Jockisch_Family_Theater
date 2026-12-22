@@ -1994,39 +1994,10 @@ function attachPlaylistItemActions(
     });
 }
 
-function renderPlaylistItemsBySection(
-  items,
-  watchedStates,
-  currentIndex
-) {
-  let previousSection = null;
-
-  return items
-    .map((item, index) => {
-      const isWatched = watchedStates[index];
-      const state =
-        isWatched
-          ? "watched"
-          : index === currentIndex
-            ? "current"
-            : "upcoming";
-
-      const section = item.section || "Playlist";
-
-      const sectionHeading =
-        section !== previousSection
-          ? `
-            <li class="playlist-section-heading">
-              <span>${escapeHtml(section)}</span>
-            </li>
-          `
-          : "";
-
-      previousSection = section;
-
-      return `
-        ${sectionHeading}
-
+function renderPlaylistItemRow(item, index, watchedStates, currentIndex) {
+  const isWatched = watchedStates[index];
+  const state = isWatched ? "watched" : index === currentIndex ? "current" : "upcoming";
+  return `
         <li
           class="playlist-item ${state} ${item.displayType === "special" ? "special" : ""} ${item.poster ? "" : "no-poster"}"
           data-playlist-index="${index}"
@@ -2085,14 +2056,93 @@ function renderPlaylistItemsBySection(
           }
         </li>
       `;
-    })
-    .join("");
+}
+
+function renderPlaylistEpisodeGroup(items, watchedStates, currentIndex, start, end, openGroups) {
+  const first = items[start];
+  const key = `series-${start}`;
+  const count = end - start;
+  const watched = watchedStates.slice(start, end).filter(Boolean).length;
+  const nextIndex = watchedStates.findIndex((value, index) => index >= start && index < end && !value);
+  const next = nextIndex >= 0 ? items[nextIndex] : null;
+  const isCurrent = currentIndex >= start && currentIndex < end;
+  const seasons = [];
+  for (let i = start; i < end;) {
+    const season = items[i].season;
+    let j = i + 1;
+    while (j < end && items[j].season === season) j++;
+    seasons.push({season, start:i, end:j});
+    i = j;
+  }
+  const episodeRows = (from, to) => items.slice(from, to).map((item, offset) =>
+    renderPlaylistItemRow(item, from + offset, watchedStates, currentIndex)
+  ).join("");
+  const countLabel = `${watched}/${count} episodes watched`;
+  const nextLabel = next ? `Next: S${next.season} E${next.episode}` : "Complete ✓";
+  const subtitle = seasons.length === 1 ? `Season ${first.season} · ${countLabel}` : `${seasons.length} seasons · ${countLabel}`;
+  const content = seasons.length === 1
+    ? `<ol class="playlist-episode-list">${episodeRows(start, end)}</ol>`
+    : seasons.map(season => {
+        const seasonKey = `season-${season.start}`;
+        const seasonCount = season.end - season.start;
+        const watchedCount = watchedStates.slice(season.start, season.end).filter(Boolean).length;
+        const isCurrentSeason = currentIndex >= season.start && currentIndex < season.end;
+        return `<details class="playlist-season-group${isCurrentSeason ? " current" : ""}" data-playlist-group="${seasonKey}" ${openGroups.has(seasonKey) ? "open" : ""}>
+          <summary class="playlist-season-summary">
+            <span class="playlist-group-copy"><strong>Season ${escapeHtml(season.season)}</strong><small>${watchedCount}/${seasonCount} watched${isCurrentSeason ? " · Up next" : ""}</small></span>
+            <span class="playlist-group-chevron" aria-hidden="true"></span>
+          </summary>
+          <ol class="playlist-episode-list">${episodeRows(season.start, season.end)}</ol>
+        </details>`;
+      }).join("");
+  return `<li class="playlist-series-group">
+    <details class="playlist-series-details${isCurrent ? " current" : ""}" data-playlist-group="${key}" ${openGroups.has(key) ? "open" : ""}>
+      <summary class="playlist-series-summary${first.poster ? "" : " no-poster"}">
+        ${first.poster ? `<img src="${escapeHtml(assetPath(first.poster))}" alt="" loading="lazy">` : ""}
+        <span class="playlist-group-copy">
+          <strong>${escapeHtml(first.title)}</strong>
+          <small>${escapeHtml(subtitle)}</small>
+          <small class="playlist-group-next">${escapeHtml(nextLabel)}${isCurrent ? " · Up next" : ""}</small>
+          <span class="availability-badge ${escapeHtml(first.availabilityType)}">${escapeHtml(first.availabilityLabel)}</span>
+        </span>
+        <span class="playlist-group-chevron" aria-hidden="true"></span>
+      </summary>
+      <div class="playlist-series-body">${content}</div>
+    </details>
+  </li>`;
+}
+
+function renderPlaylistItemsBySection(items, watchedStates, currentIndex, openGroups = new Set()) {
+  const rows = [];
+  let previousSection = null;
+  for (let i = 0; i < items.length;) {
+    const item = items[i];
+    const section = item.section || "Playlist";
+    if (section !== previousSection) {
+      rows.push(`<li class="playlist-section-heading"><span>${escapeHtml(section)}</span></li>`);
+      previousSection = section;
+    }
+    if (item.displayType !== "episode") {
+      rows.push(renderPlaylistItemRow(item, i, watchedStates, currentIndex));
+      i++;
+      continue;
+    }
+    let end = i + 1;
+    while (end < items.length && items[end].displayType === "episode" && items[end].ref === item.ref && (items[end].section || "Playlist") === section) end++;
+    rows.push(renderPlaylistEpisodeGroup(items, watchedStates, currentIndex, i, end, openGroups));
+    i = end;
+  }
+  return rows.join("");
 }
 
 function showPlaylistDetail(playlist) {
   const items = expandPlaylistItems(playlist);
+  let hasRendered = false;
 
   function renderDetail() {
+    const openGroups = hasRendered
+      ? new Set(Array.from(playlistDetail.querySelectorAll("details[data-playlist-group][open]"), group => group.dataset.playlistGroup))
+      : new Set();
     const progressState = getPlaylistProgressState(items);
     const currentItem = progressState.currentItem;
     const eventData = calculatePlaylistEvent(
@@ -2194,7 +2244,8 @@ function showPlaylistDetail(playlist) {
             ${renderPlaylistItemsBySection(
               items,
               progressState.watchedStates,
-              progressState.currentIndex
+              progressState.currentIndex,
+              openGroups
             )}
           </ol>
 
@@ -2225,6 +2276,7 @@ function showPlaylistDetail(playlist) {
       </article>
     `;
 
+    hasRendered = true;
     attachPlaylistItemActions(
       playlistDetail,
       items,
