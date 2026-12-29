@@ -326,14 +326,31 @@ async function loadCatalog(kind) {
     button.disabled = true;
   }
   try {
-    const response = await fetch(siteBasePath+"/api/subscriptions/"+kind, {cache:"no-store"});
-    if (response.status === 202) {
-      setTimeout(() => loadCatalog(kind), 5000);
-      return;
+    const read = async url => {
+      const response = await fetch(url, {cache:"no-store", signal:AbortSignal.timeout?.(12000)});
+      if (response.status !== 200) throw Error("Catalog HTTP "+response.status);
+      const result = await response.json();
+      if (!result.items?.length || !result.updated) throw Error("Incomplete catalog");
+      return result;
+    };
+    const pages = location.hostname.endsWith(".github.io");
+    const local = "./catalogs/"+kind+".json";
+    let data;
+    if (pages) {
+      // Scheduled commits may precede the next Pages build.
+      const latest = "https://raw.githubusercontent.com/David-Jockisch/Jockisch_Family_Theater/mobile_importer/apps/collection/catalogs/"+kind+".json";
+      const results = await Promise.allSettled([read(local),read(latest)]);
+      data = results.filter(r => r.status === "fulfilled").map(r => r.value)
+        .sort((a,b) => b.updated-a.updated)[0];
+      if (!data) throw Error("No published catalog");
+    } else {
+      try {
+        data = await read(siteBasePath+"/api/subscriptions/"+kind);
+      } catch {
+        data = await read(local);
+        data.failed = true;
+      }
     }
-    if (!response.ok) throw Error("Catalog unavailable");
-    const data = await response.json();
-    if (!data.items?.length) throw Error("Empty catalog");
     catalogs.set(kind,data.items);
     const stale = data.failed || Date.now()-data.updated > 26*3600000;
     const date = new Date(data.updated).toLocaleDateString(undefined,{month:"short",day:"numeric"});
