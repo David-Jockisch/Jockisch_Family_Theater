@@ -298,7 +298,7 @@ const movieLibrary = [
     year: "2008",
     rating: "PG-13",
     runtime: "2hr 32min",
-    poster: "/assets/posters/movies/Batman/the-dark-knight.jpg"
+    poster: "/assets/posters/movies/batman/the-dark-knight.jpg"
   },
 
   {

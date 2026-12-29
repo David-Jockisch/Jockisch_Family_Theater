@@ -2945,3 +2945,22 @@ details[open] > summary > .playlist-group-chevron { transform: rotate(225deg); m
   .playlist-season-group > .playlist-episode-list { padding: 0 .2rem .2rem; }
   .playlist-episode-list .playlist-item { padding: .55rem; column-gap: .5rem; }
 }
+
+.wall-tip { display:block; color:var(--text-muted); margin-top:.65rem; line-height:1.45 }
+:is(#movieLibraryView,#gameLibraryView) .library-subnav {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+}
+@media(max-width:540px) {
+  .library-subnav .subview-tab { padding:0 .2rem; font-size:.82rem }
+}
+html:has(.cover-wall[open]), body:has(.cover-wall[open]) { overflow:hidden; overscroll-behavior:none }
+dialog.cover-wall {
+  position:fixed; inset:0; margin:0; border:0; padding:0;
+  width:100%; height:100%; max-width:none; max-height:none;
+  overflow:hidden; background:#080808; outline:none;
+}
+.cover-wall canvas {
+  display:block; width:100%; height:100%; touch-action:none; cursor:grab;
+  -webkit-touch-callout:none; user-select:none; -webkit-user-select:none;
+}
+.cover-wall canvas:active { cursor:grabbing }

@@ -1,12 +1,13 @@
-const CACHE_VERSION = "jft-collection-v11";
+const CACHE_VERSION = "jft-collection-v12";
 const APP_SHELL_CACHE = `${CACHE_VERSION}-shell`;
-const IMAGE_CACHE = `${CACHE_VERSION}-images`;
+const IMAGE_CACHE = "jft-collection-v11-images";
 
 const APP_SHELL = [
   "./",
   "./index.html",
   "./collection.css",
   "./collection.js",
+  "./cover-wall.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
@@ -28,7 +29,7 @@ self.addEventListener("activate", event => {
       .then(keys =>
         Promise.all(
           keys
-            .filter(key => ![APP_SHELL_CACHE, IMAGE_CACHE].includes(key))
+            .filter(key => key.startsWith("jft-collection-") && ![APP_SHELL_CACHE, IMAGE_CACHE].includes(key))
             .map(key => caches.delete(key))
         )
       )

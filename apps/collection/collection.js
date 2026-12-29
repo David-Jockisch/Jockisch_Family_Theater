@@ -1,3 +1,4 @@
+import { createWall } from "./cover-wall.js";
 import gameLibrary from "../../library/games/game-library.js";
 import playlistLibrary from "../../library/playlists/playlist-library.js";
 import accessibleMediaLibrary from "../../library/accessible-media/accessible-media-library.js";
@@ -312,7 +313,36 @@ function setActiveLibraryTab(activeLibrary) {
   byId("wishlistTabButton").classList.toggle("active", activeLibrary === "wishlist");
 }
 
+const wall = createWall();
+let returnWall = null;
+function openWall(kind) {
+  const movies = kind === "movies";
+  const items = (movies ? getCollectionMovies() : getCollectionGames())
+    .sort(compareTitles)
+    .map(item => ({ item, src: assetPath(item.poster || item.cover || item.background) }))
+    .filter(entry => entry.src);
+  wall.open(kind, items, item => {
+    returnWall = kind;
+    if (movies) showMovieDetail(item);
+    else showGameDetail(item);
+  });
+}
+byId("movieWall").onclick = () => openWall("movies");
+byId("gameWall").onclick = () => openWall("games");
+
+function bindDetailBack(id, fallback) {
+  const button = byId(id);
+  if (!returnWall) return button.addEventListener("click", fallback);
+  const kind = returnWall;
+  button.textContent = "← Back to Cover Wall";
+  button.onclick = () => {
+    showView(kind === "movies" ? movieLibraryView : gameLibraryView, kind);
+    openWall(kind);
+  };
+}
+
 function showView(targetView, activeLibrary = "") {
+  if (![movieDetailView, movieGuideView, gameDetailView].includes(targetView)) returnWall = null;
   setPageViewMode(targetView);
   views.forEach(view => view.classList.remove("active"));
   targetView.classList.add("active");
@@ -1025,7 +1055,7 @@ function showMovieDetail(movie) {
         </div>
       </div></article>`;
   byId("movieGuideButton").addEventListener("click", () => showMovieGuide(movie));
-  byId("detailBackButton").addEventListener("click", showMovieLibrary);
+  bindDetailBack("detailBackButton", showMovieLibrary);
   showView(movieDetailView, "movies");
 }
 
@@ -1046,7 +1076,7 @@ function showGameDetail(game) {
           <dl class="game-detail-list">${detailRow("Platform", platformName)}${detailRow("Genre", valueList(game.genre).join(", "))}${detailRow("Developer", game.developer)}${detailRow("Publisher", game.publisher)}${detailRow("Collection", game.collection)}${detailRow("Ownership", ownership)}</dl>
         </div><div class="detail-actions"><button id="gameDetailBackButton" class="back-button" type="button">← Back to Games</button></div>
       </div></article>`;
-  byId("gameDetailBackButton").addEventListener("click", showGameLibrary);
+  bindDetailBack("gameDetailBackButton", showGameLibrary);
   showView(gameDetailView, "games");
 }
 
