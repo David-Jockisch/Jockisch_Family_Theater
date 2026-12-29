@@ -285,7 +285,7 @@ function updateFilterCounts() {
     gameGenreFilter.value
   ].filter(Boolean).length;
 
-  movieFiltersToggle.textContent = `Filters (${movieCount})`;
+  movieFiltersToggle.textContent = movieCount ? `Filters (${movieCount})` : "Filters";
   gameFiltersToggle.textContent = gameCount ? `Filters (${gameCount})` : "Filters";
 }
 
@@ -423,7 +423,7 @@ function bindDetailBack(id, fallback) {
   const kind = returnWall;
   button.textContent = "← Back to Cover Wall";
   button.onclick = () => {
-    showView(kind === "movies" ? movieLibraryView : gameLibraryView, kind);
+    showView(kind === "movies" ? movieLibraryView : gameLibraryView, kind === "movies" ? "movies" : "games");
     openWall(kind, true);
   };
 }
@@ -433,7 +433,7 @@ function showView(targetView, activeLibrary = "") {
   setPageViewMode(targetView);
   views.forEach(view => view.classList.remove("active"));
   targetView.classList.add("active");
-  byId("pageTitle").textContent = "Collection";
+  byId("pageTitle").textContent = ({movies:"Movies",games:"Games",playlists:"Playlists",wishlist:"Wishlist"})[activeLibrary] || "Collection";
   setActiveLibraryTab(activeLibrary);
   window.scrollTo({ top: 0, behavior: "instant" });
 }
@@ -525,6 +525,7 @@ function renderMovies() {
 
   if (showingCollections) {
     const groups = collectionGroups();
+    byId("movieResults").textContent = groups.length+" collections";
     movieCollectionGrid.innerHTML = "";
     groups.forEach(([name, movies]) => {
       movieCollectionGrid.appendChild(createCollectionCard(name, movies));
@@ -534,6 +535,7 @@ function renderMovies() {
   }
 
   const movies = getFilteredMovies();
+  byId("movieResults").textContent = movies.length+" movies";
   movieGrid.innerHTML = "";
   movies.forEach(movie => movieGrid.appendChild(createMovieCard(movie)));
   emptyState.hidden = movies.length !== 0;
@@ -552,7 +554,7 @@ function setMovieViewMode(mode) {
   );
 
   movieSearch.placeholder = allActive
-    ? "Search by title..."
+    ? "Search my movies"
     : "Search collections...";
 
   renderMovies();
@@ -744,6 +746,7 @@ function renderPlatformGames(games) {
 function renderGames() {
   updateFilterCounts();
   const games = getFilteredGames();
+  byId("gameResults").textContent = games.length.toLocaleString("en-US")+" games";
   gameGroups.innerHTML = "";
   if (gameViewMode === "platform") renderPlatformGames(games);
   else renderAllGames(games);
@@ -1887,52 +1890,46 @@ function createPlaylistCard(playlist) {
     items.length,
     progressState.watchedCount
   );
-  const artwork = escapeHtml(assetPath(playlist.poster || currentItem?.poster));
-
-  card.className = "playlist-card";
+  const watched = progressState.watchedCount;
+  const episode = currentItem?.displayType === "episode" ? " · "+playlistItemLabel(currentItem) : "";
+  card.className = "watch-card";
   card.type = "button";
+  card.dataset.state = progressState.isComplete ? "done" : watched ? "started" : "new";
   card.innerHTML = `
-    <div class="playlist-card-artwork">
-      ${artwork ? `<img src="${artwork}" alt="" loading="lazy">` : ""}
-      <span class="playlist-card-overlay" aria-hidden="true"></span>
-      <span class="playlist-card-count">${items.length} items</span>
-    </div>
-    <div class="playlist-card-copy">
-      <p class="eyebrow">Playlist</p>
-      <h2>${escapeHtml(playlist.title)}</h2>
-      <p>${escapeHtml(playlist.description || "")}</p>
-      ${
-        eventData
-          ? `
-            <div class="playlist-card-event">
-              <span>${escapeHtml(eventData.title)}</span>
-              <strong>${escapeHtml(playlistCountdownLabel(eventData))}</strong>
-              <small>Weekly Goal: ${eventData.weeklyGoal} ${eventData.weeklyGoal === 1 ? "entry" : "entries"}</small>
-            </div>
-          `
-          : ""
-      }
-      ${
-        currentItem
-          ? `<strong>Up next: ${escapeHtml(currentItem.title)}${currentItem.displayType === "episode" ? ` — ${escapeHtml(playlistItemLabel(currentItem))}` : ""}</strong>`
-          : items.length
-            ? `<strong>Playlist complete ✓</strong>`
-            : ""
-      }
-    </div>`;
-
+    <span class="feature">
+      <span class="wall-art" aria-hidden="true"></span>
+      <span class="wall-copy">
+        <span class="wall-kicker">${watched} of ${items.length} watched</span>
+        <strong>${escapeHtml(playlist.title)} <span aria-hidden="true">→</span></strong>
+      </span>
+    </span>
+    <progress aria-label="Watched" value="${watched}" max="${items.length || 1}"></progress>
+    <span class="watch-next">
+      ${currentItem ? `<b>${watched ? "Up next" : "Start with"}</b> ${escapeHtml(currentItem.title+episode)}` : progressState.isComplete ? "Completed ✓" : "No entries"}
+      ${eventData ? `<small>${escapeHtml(eventData.title)} · ${escapeHtml(playlistCountdownLabel(eventData))} · Weekly goal ${eventData.weeklyGoal}</small>` : ""}
+    </span>`;
+  fillArt(card.querySelector(".wall-art"),[playlist,currentItem,...items]);
   card.addEventListener("click", () => showPlaylistDetail(playlist));
   return card;
 }
 
+let playlistStatus = "all";
+const statusButtons = playlistLibraryView.querySelectorAll("[data-status]");
+statusButtons.forEach(button => button.onclick = () => {
+  playlistStatus = button.dataset.status;
+  renderPlaylists();
+});
 function renderPlaylists() {
-  playlistGrid.innerHTML = "";
-  playlistLibrary.forEach(playlist => {
-    playlistGrid.appendChild(createPlaylistCard(playlist));
+  statusButtons.forEach(button => {
+    const selected = playlistStatus === button.dataset.status;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-pressed", String(selected));
   });
+  const cards = playlistLibrary.map(createPlaylistCard)
+    .filter(card => playlistStatus === "all" || card.dataset.state === playlistStatus);
+  playlistGrid.replaceChildren(...cards);
+  if (!cards.length) playlistGrid.textContent = playlistStatus === "done" ? "No finished playlists yet." : "No playlists in progress.";
 }
-
-
 
 const PLAYLIST_LONG_PRESS_MS = 650;
 let playlistLongPressTimer = null;
@@ -2519,12 +2516,32 @@ byId("openMoviesButton").addEventListener("click", showMovieLibrary);
 byId("openGamesButton").addEventListener("click", showGameLibrary);
 byId("openPlaylistsButton").addEventListener("click", showPlaylistLibrary);
 byId("openWishlistButton").addEventListener("click", showWishlistLibrary);
-byId("movieCountButton").addEventListener("click", showMovieLibrary);
-byId("gameCountButton").addEventListener("click", showGameLibrary);
-byId("wishlistCountButton").addEventListener("click", showWishlistLibrary);
-
-byId("movieCount").textContent = String(getCollectionMovies().length);
-byId("gameCount").textContent = String(getCollectionGames().length);
+const films = getCollectionMovies();
+const highlights = ["dune-part-one","star-wars","back-to-the-future","interstellar","jurassic-park","top-gun-maverick"];
+const banners = {
+  movie: highlights.map(name => films.find(m => m.poster?.endsWith("/"+name+".jpg"))).concat(films),
+  wishlist: getWishlistItems(),
+  playlist: ["infinity-saga","wizarding-world","jurassic-universe"].map(id => playlistLibrary.find(p => p.id === id)).concat(playlistLibrary)
+};
+function fillArt(strip, entries) {
+  const sources = [...new Set(entries.map(entry => entry?.poster).filter(Boolean))].slice(0, 10);
+  function addPoster() {
+    const next = sources.shift();
+    if (!next) return;
+    const img = new Image();
+    img.alt = "";
+    img.loading = "lazy";
+    img.onerror = () => { img.remove(); addPoster(); };
+    img.src = assetPath(next);
+    strip.append(img);
+  }
+  for (let i = 0; i < 6; i++) addPoster();
+}
+document.querySelectorAll("[data-art]").forEach(strip => fillArt(strip,banners[strip.dataset.art]));
+byId("movieCount").textContent = films.length;
+byId("playlistCount").textContent = playlistLibrary.length;
+byId("movieWallCount").textContent = films.length+" titles · Hold to exit";
+byId("gameCount").textContent = getCollectionGames().length.toLocaleString("en-US");
 byId("wishlistCount").textContent = String(getWishlistItems().length);
 populateFilters();
 migrateLegacyPlaylistProgress();
@@ -2684,7 +2701,7 @@ if ("serviceWorker" in navigator) {
 setupPC(games => {
   pcGames = games;
   rebuildWall();
-  byId("gameCount").textContent = String(getCollectionGames().length);
+  byId("gameCount").textContent = getCollectionGames().length.toLocaleString("en-US");
   const filters = [gamePlatformFilter,gameGenreFilter,movieFormatFilter,movieCollectionFilter,movieRatingFilter,wishlistFormatFilter,wishlistPlatformFilter];
   const before = filters.map(select=>select.value);
   populateFilters();

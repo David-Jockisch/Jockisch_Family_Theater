@@ -2982,11 +2982,11 @@ dialog.cover-wall {
 /* Games library */
 .collection-app {padding-top:calc(1rem + env(safe-area-inset-top));padding-inline:max(1.1rem,env(safe-area-inset-left)) max(1.1rem,env(safe-area-inset-right))}
 .play-hub {margin:1rem 0;border:1px solid #543923;border-radius:1rem;overflow:hidden;background:#17130f}
-#allWall {position:relative;display:flex;align-items:center;width:100%;min-height:clamp(7rem,13vw,11rem);padding:1rem clamp(1rem,3vw,2.5rem);border:0;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#362012,#17110c 60%);text-align:left;cursor:pointer}
+.feature {position:relative;display:flex;align-items:center;width:100%;min-height:clamp(7rem,13vw,11rem);padding:1rem clamp(1rem,3vw,2.5rem);border:0;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#362012,#17110c 60%);text-align:left;cursor:pointer}
 .wall-art {display:flex;position:absolute;inset:-12% -2% -12% auto;transform:skewX(-9deg);width:65%;gap:3px;z-index:-2}
 .wall-art img {min-width:0;flex:1;object-fit:cover}
-#allWall:before {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#29190f 1%,#24160ef5 36%,#21140cce 46%,transparent 73%),linear-gradient(0deg,#08040177,transparent 58%);z-index:-1}
-#allWall:hover .wall-art {filter:brightness(1.17)}
+.feature:before {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#29190f 1%,#24160ef5 36%,#21140cce 46%,transparent 73%),linear-gradient(0deg,#08040177,transparent 58%);z-index:-1}
+.feature:hover .wall-art {filter:brightness(1.17)}
 .wall-copy {display:grid;gap:.26rem;text-shadow:0 1px 5px #140900}
 .wall-copy strong {font:700 clamp(1.25rem,3vw,2.25rem)/1.2 Georgia,serif;letter-spacing:-.025em;color:#fff5df}
 .wall-copy strong span,.wall-kicker {color:#efb378}
@@ -3006,10 +3006,10 @@ dialog.cover-wall {
 .game-switch button {min-height:38px;color:var(--text-muted);background:transparent;border-color:transparent;flex:1}
 .game-switch .active,.game-browse button:hover,.wall-grid button:hover {background:#302013;border-color:#76512f;color:#efb378}
 #pcManage {width:46px;color:#ddc4ab;letter-spacing:.12em}
-#gameLibraryView .filter-panel {display:grid;padding:.6rem 0 .5rem;grid-template-columns:minmax(0,1fr) auto;gap:.55rem;align-items:center}
-#gameLibraryView .search-field {grid-column:1;margin:0;min-width:0}
-#gameFiltersToggle {min-height:2.85rem;width:auto;padding:0 .9rem;font-size:.86rem}
-#gameFilterOptions {display:none;grid-column:1/-1}
+:is(#gameLibraryView,#movieLibraryView) .filter-panel {display:grid;padding:.6rem 0 .5rem;grid-template-columns:minmax(0,1fr) auto;gap:.55rem;align-items:center}
+:is(#gameLibraryView,#movieLibraryView) .search-field {grid-column:1;margin:0;min-width:0}
+:is(#gameFiltersToggle,#movieFiltersToggle) {min-height:2.85rem;width:auto;padding:0 .9rem;font-size:.86rem}
+:is(#gameFilterOptions,#movieFilterOptions) {display:none;grid-column:1/-1}
 #gameFilterOptions.open {display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:.5rem;align-items:end}
 .game-versions {margin:1rem 0;max-width:100%;color:var(--accent-light)}
 .game-versions select {min-width:0;width:100%;max-width:100%}
@@ -3029,4 +3029,56 @@ dialog.cover-wall {
   .wall-art img:nth-child(n+4) {display:none}
   #gameFilterOptions.open {grid-template-columns:repeat(2,minmax(0,1fr))}
   #clearGameFiltersButton {grid-column:1/-1}
+}
+
+/* Shared library shelves */
+.home-shelves,#playlistGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;padding:1rem 0;align-items:start}
+.home-shelves .feature,.watch-card {border:1px solid #593c25;border-radius:1rem;overflow:hidden}
+.home-shelves .feature {min-height:clamp(7.3rem,15vw,13.5rem)}
+.home-shelves .wall-art img:nth-child(n+4),.watch-card .wall-art img:nth-child(n+4) {display:none}
+.feature:focus-visible,.watch-card:focus-visible {outline:2px solid #efb378;outline-offset:-3px}
+.watch-card {background:#17130f;padding:0;text-align:left;cursor:pointer;min-width:0;width:100%}
+.watch-card .feature {padding:1rem;min-height:8rem}
+.watch-card .feature:before {background:linear-gradient(90deg,#29190f,#24160efa 39%,#21140cde 52%,transparent 81%)}
+.watch-card .wall-copy {max-width:62%;overflow-wrap:anywhere}
+.watch-card .wall-copy strong {font-size:clamp(1.18rem,2vw,1.65rem);text-wrap:balance}
+.watch-card progress {display:block;border:none;background:#503723;accent-color:#efb378;width:100%;height:3px;appearance:none}
+.watch-card progress::-webkit-progress-bar {background:#503723}
+.watch-card progress::-webkit-progress-value {background:#efb378}
+.watch-next {display:block;font-size:.9rem;padding:.87rem 1rem;color:#f1e2cf;line-height:1.45}
+.watch-next b,.watch-next small {color:#efb378;margin-right:.35rem}
+.watch-next small {display:block;margin-top:.4rem;color:#cfbca8}
+#playlistLibraryView .game-browse {margin-top:1rem;max-width:36rem}
+#playlistLibraryView .game-switch button {padding:0 .15rem;font-size:clamp(.75rem,3.2vw,.88rem)}
+#movieFilterOptions.open {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end;gap:.5rem}
+#movieLibraryView.collection-mode :is(#movieFilterOptions,#movieFiltersToggle) {display:none}
+#movieLibraryView.collection-mode .filter-panel {grid-template-columns:1fr}
+.shelf-label {display:flex;align-items:center;gap:.9rem;color:#dcaf82;font-size:.7rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;margin:.65rem 0}
+.shelf-label:after {content:"";flex:1;height:1px;background:#48311f}
+:is(.game-card,.movie-card,.detail-card,.playlist-detail-card) {background-color:#18120e;border-color:#4a3323}
+:is(.game-card,.movie-card) {align-content:start;border-radius:.85rem;box-shadow:none}
+:is(.game-card-copy,.movie-card-copy) {background:linear-gradient(135deg,#21170f,#18120e);padding:.75rem}
+:is(.game-card-title,.movie-card-title) {color:#fff3de;font:700 1.05rem/1.2 Georgia,serif}
+:is(.game-card-meta,.movie-card-meta) {color:#d8af87}
+:is(.platform-badge,.format-badge) {background:#21150eea;border:1px solid #805934;color:#ffdfba}
+:is(.detail-copy h2,.playlist-detail-heading-copy h1,.page-title) {font-family:Georgia,serif;color:#fff3de}
+.collection-header {padding-block:.25rem .8rem}
+.collection-header .refresh-app-button {margin-left:auto;color:#e7bb8f}
+.library-nav {padding:.45rem 0}
+.library-tab.active {background:#2b1c10;color:#efb378}
+@media(max-width:48rem){
+  .home-shelves,#playlistGrid {grid-template-columns:1fr;gap:.8rem;padding:.8rem 0}
+  .home-view-active main {padding-top:0}
+  .home-shelves .wall-copy strong {font-size:1.65rem}
+  #movieFilterOptions.open {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .collection-header .eyebrow {font-size:clamp(.53rem,2.45vw,.68rem);letter-spacing:.13em}
+  .collection-header .brand-icon {width:2.7rem;height:2.7rem}
+  .collection-header .page-title {font-size:1.55rem}
+  .movie-grid,.game-grid {gap:.7rem}
+}
+@media(max-width:23rem){
+  .play-hub .feature {padding:.7rem}
+  .play-hub .wall-copy strong {font-size:1.08rem}
+  .wall-copy small {font-size:.73rem}
+  .game-switch button {font-size:.76rem;padding-inline:.2rem}
 }

@@ -101,37 +101,6 @@
         <span class="refresh-app-label">Refresh</span>
       </button>
 
-      <div class="library-counts" aria-label="Collection totals">
-        <button
-          id="movieCountButton"
-          class="library-count"
-          type="button"
-          aria-label="Open movie library"
-        >
-          <span id="movieCount">0</span>
-          <span>Movies</span>
-        </button>
-
-        <button
-          id="gameCountButton"
-          class="library-count"
-          type="button"
-          aria-label="Open game library"
-        >
-          <span id="gameCount">0</span>
-          <span>Games</span>
-        </button>
-
-        <button
-          id="wishlistCountButton"
-          class="library-count"
-          type="button"
-          aria-label="Open wishlist"
-        >
-          <span id="wishlistCount">0</span>
-          <span>Wanted</span>
-        </button>
-      </div>
     </header>
 
 <nav
@@ -178,104 +147,43 @@
         class="view active"
         aria-label="Collection Home"
       >
-        <div class="home-intro">
-          <img
-            src="./icons/icon-512.png"
-            alt="Jockisch Family Theater"
-            class="home-logo"
-          >
-
-          <div>
-            <p class="eyebrow">
-              Browse the collection
-            </p>
-
-            <h1>
-              Choose a Library
-            </h1>
-
-            <p class="home-description">
-              Browse movies, games, ordered watch playlists, and future additions.
-            </p>
-          </div>
-        </div>
-
-        <div class="library-choice-grid">
-          <button
-            id="openMoviesButton"
-            class="library-choice"
-            type="button"
-          >
-            <span class="library-choice-icon" aria-hidden="true">
-              🎬
-            </span>
-
-            <span class="library-choice-copy">
-              <strong>Movies</strong>
-              <span>Browse the movie collection</span>
-            </span>
-
-            <span class="library-choice-arrow" aria-hidden="true">
-              →
+        <div class="home-shelves">
+          <button id="openMoviesButton" type="button" class="feature">
+            <span class="wall-art" data-art="movie" aria-hidden="true"></span>
+            <span class="wall-copy"><span class="wall-kicker">Cinema</span>
+              <strong>Movies <span aria-hidden="true">→</span></strong>
+              <small><span id="movieCount"></span> titles</small>
             </span>
           </button>
-
-          <button
-            id="openGamesButton"
-            class="library-choice"
-            type="button"
-          >
-            <span class="library-choice-icon" aria-hidden="true">
-              🎮
+          <button id="openGamesButton" type="button" class="feature">
+            <span class="wall-art" aria-hidden="true">
+              <img src="../../assets/posters/games/xbox360/halo-3.jpg" alt="">
+              <img src="../../assets/posters/games/xboxone/forza-horizon-4.jpg" alt="">
+              <img src="../../assets/posters/games/ps5/marvels-spider-man-2.jpg" alt="">
+              <img src="../../assets/posters/games/switch/the-legend-of-zelda-breath-of-the-wild.jpg" alt="">
+              <img src="../../assets/posters/games/ps5/ratchet-and-clank-rift-apart.jpg" alt="">
+              <img src="../../assets/posters/games/xboxone/red-dead-redemption-ii.jpg" alt="">
             </span>
-
-            <span class="library-choice-copy">
-              <strong>Games</strong>
-              <span>Browse games by console</span>
-            </span>
-
-            <span class="library-choice-arrow" aria-hidden="true">
-              →
+            
+            <span class="wall-copy"><span class="wall-kicker">Console + PC</span>
+              <strong>Games <span aria-hidden="true">→</span></strong>
+              <small><span id="gameCount"></span> in library</small>
             </span>
           </button>
-
-          <button
-            id="openPlaylistsButton"
-            class="library-choice"
-            type="button"
-          >
-            <span class="library-choice-icon" aria-hidden="true">
-              ▶
-            </span>
-
-            <span class="library-choice-copy">
-              <strong>Playlists</strong>
-              <span>Follow ordered movie and TV watch plans</span>
-            </span>
-
-            <span class="library-choice-arrow" aria-hidden="true">
-              →
+          <button id="openPlaylistsButton" type="button" class="feature">
+            <span class="wall-art" data-art="playlist" aria-hidden="true"></span>
+            <span class="wall-copy"><span class="wall-kicker">Watch orders</span>
+              <strong>Playlists <span aria-hidden="true">→</span></strong>
+              <small><span id="playlistCount"></span> playlists</small>
             </span>
           </button>
-          <button
-            id="openWishlistButton"
-            class="library-choice wishlist-choice"
-            type="button"
-          >
-            <span class="library-choice-icon" aria-hidden="true">
-              ★
-            </span>
-
-            <span class="library-choice-copy">
-              <strong>Wishlist</strong>
-              <span>Keep track of movies and games you want to add</span>
-            </span>
-
-            <span class="library-choice-arrow" aria-hidden="true">
-              →
+          <button id="openWishlistButton" type="button" class="feature">
+            <span class="wall-art" data-art="wishlist" aria-hidden="true"></span>
+            <span class="wall-copy"><span class="wall-kicker">Future additions</span>
+              <strong>Wishlist <span aria-hidden="true">→</span></strong>
+              <small><span id="wishlistCount"></span> wanted</small>
             </span>
           </button>
-
         </div>
       </section>
 
@@ -284,47 +192,26 @@
         class="view"
         aria-label="Movie Library"
       >
-        <div class="library-subnav" aria-label="Movie views">
-          <button
-            id="allMoviesViewButton"
-            class="subview-tab active"
-            type="button"
-            aria-current="page"
-          >
-            All Movies
-          </button>
-
-          <button
-            id="movieCollectionsViewButton"
-            class="subview-tab"
-            type="button"
-          >
-            Collections
-          </button>
-          <button id="movieWall" type="button" class="subview-tab" aria-haspopup="dialog">
-            Cover Wall
+        <div class="play-hub">
+          <button class="feature" id="movieWall" type="button" aria-haspopup="dialog">
+            <span class="wall-art" data-art="movie" aria-hidden="true"></span>
+            <span class="wall-copy"><span class="wall-kicker">Cover wall</span>
+              <strong>View all movies <span aria-hidden="true">→</span></strong>
+              <small id="movieWallCount"></small>
+            </span>
           </button>
         </div>
-        <small class="wall-tip">Cover Wall · Pinch or scroll to zoom · Drag to move · Hold to exit</small>
-
+        <div class="game-browse">
+          <div class="game-switch" role="group" aria-label="Movie views">
+            <button id="allMoviesViewButton" class="active" type="button" aria-current="page">My movies</button>
+            <button id="movieCollectionsViewButton" type="button">Collections</button>
+          </div>
+        </div>
         <div class="filter-panel">
           <label class="search-field" for="movieSearch">
-            <span class="search-label">Search Movies</span>
-            <input id="movieSearch" type="search" placeholder="Search by title..." autocomplete="off">
+            <input id="movieSearch" type="search" aria-label="Search movies and collections" placeholder="Search my movies" autocomplete="off">
           </label>
-
-          <div class="mobile-filter-actions single-action" aria-label="Movie filter controls">
-            <button
-              id="movieFiltersToggle"
-              class="secondary-button mobile-filter-toggle"
-              type="button"
-              aria-expanded="false"
-              aria-controls="movieFilterOptions"
-            >
-              Filters (0)
-            </button>
-          </div>
-
+          <button id="movieFiltersToggle" class="secondary-button" type="button" aria-expanded="false" aria-controls="movieFilterOptions">Filters</button>
           <div id="movieFilterOptions" class="filter-options">
           <label class="filter-field" for="movieFormatFilter">
             <span>Format</span>
@@ -346,6 +233,8 @@
           </button>
         </div>
 
+        </div>
+        <div class="shelf-label" id="movieResults"></div>
         <div id="emptyState" class="empty-state" hidden>
           <h2>No movies found</h2>
           <p>Try changing the search or filters.</p>
@@ -388,7 +277,7 @@
         aria-label="Game Library"
       >
         <div class="play-hub">
-          <button id="allWall" type="button" aria-haspopup="dialog">
+          <button id="allWall" class="feature" type="button" aria-haspopup="dialog">
             <span class="wall-art" aria-hidden="true">
               <img src="../../assets/posters/games/xbox360/halo-3.jpg" alt="">
               <img src="../../assets/posters/games/xboxone/forza-horizon-4.jpg" alt="">
@@ -450,6 +339,7 @@
           </div>
         </div>
 
+        <div class="shelf-label" id="gameResults"></div>
         <div id="gameEmptyState" class="empty-state" hidden>
           <h2>No games found</h2>
           <p>Try changing the search or filters.</p>
@@ -464,13 +354,13 @@
         class="view"
         aria-label="Playlists"
       >
-        <div class="section-heading playlist-heading">
-          <div>
-            <p class="eyebrow">What should we watch next?</p>
-            <h1>Playlists</h1>
+        <div class="game-browse">
+          <div class="game-switch" role="group" aria-label="Playlist status">
+            <button type="button" class="active" aria-pressed="true" data-status="all">All</button>
+            <button type="button" aria-pressed="false" data-status="started">In progress</button>
+            <button type="button" aria-pressed="false" data-status="done">Finished</button>
           </div>
         </div>
-
         <div id="playlistGrid" class="playlist-grid" aria-live="polite"></div>
       </section>
 
