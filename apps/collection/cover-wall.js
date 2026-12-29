@@ -67,12 +67,19 @@ export function createWall() {
           cache.delete(src);
           cache.set(src,{tile,size});
         } else {
-          cache.set(src,{size:Infinity});
+          if (!cache.has(src)) cache.set(src,{size:Infinity});
+          else cache.get(src).size = Infinity;
         }
         render();
         pump();
       };
-      image.src = src;
+      if (src.startsWith("https://image.api.playstation.com/") || src.startsWith("https://store-images.s-microsoft.com/")) {
+        const url = new URL(src);
+        const width = Math.min(size,480);
+        url.searchParams.set("w",width);
+        if (url.hostname === "image.api.playstation.com") url.searchParams.set("h",width);
+        image.src = url.href;
+      } else image.src = src;
     }
   }
 
@@ -189,9 +196,10 @@ export function createWall() {
   return {
     open(kind, entries, onSelect) {
       if (!entries.length) return;
+      for (const [src,entry] of cache) if (entry.size === Infinity) cache.delete(src);
       items = entries;
       select = onSelect;
-      aspect = kind === "movies" ? 1.5 : 4/3;
+      aspect = kind === "psplus" ? 1 : kind === "games" ? 4/3 : 1.5;
       camera = cameras.get(kind) || {x:0,y:0};
       cameras.set(kind,camera);
       dialog.setAttribute("aria-label",kind+" cover wall. Hold or press Escape to exit.");

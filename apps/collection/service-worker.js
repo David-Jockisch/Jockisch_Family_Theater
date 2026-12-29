@@ -1,4 +1,4 @@
-const CACHE_VERSION = "jft-collection-v12";
+const CACHE_VERSION = "jft-collection-v13";
 const APP_SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const IMAGE_CACHE = "jft-collection-v11-images";
 
@@ -126,7 +126,7 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(request.url);
 
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.pathname.includes("/api/subscriptions/")) return;
 
   if (isFreshnessCriticalRequest(request, url)) {
     event.respondWith(networkFirst(request));

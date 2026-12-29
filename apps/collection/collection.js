@@ -314,10 +314,50 @@ function setActiveLibraryTab(activeLibrary) {
 }
 
 const wall = createWall();
+const catalogs = new Map();
+const loadingCatalogs = new Set();
+async function loadCatalog(kind) {
+  if (loadingCatalogs.has(kind)) return;
+  loadingCatalogs.add(kind);
+  const status = byId(kind+"Status");
+  const button = byId(kind+"Wall");
+  if (!catalogs.has(kind)) {
+    status.textContent = "Syncing catalog…";
+    button.disabled = true;
+  }
+  try {
+    const response = await fetch(siteBasePath+"/api/subscriptions/"+kind, {cache:"no-store"});
+    if (response.status === 202) {
+      setTimeout(() => loadCatalog(kind), 5000);
+      return;
+    }
+    if (!response.ok) throw Error("Catalog unavailable");
+    const data = await response.json();
+    if (!data.items?.length) throw Error("Empty catalog");
+    catalogs.set(kind,data.items);
+    const stale = data.failed || Date.now()-data.updated > 26*3600000;
+    const date = new Date(data.updated).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+    status.textContent = data.items.length+" covers · "+(stale ? "Saved " : "Updated ")+date+
+      (data.missing ? " · "+data.missing+" pending" : "");
+    button.disabled = false;
+  } catch {
+    status.textContent = catalogs.has(kind) ? "Saved catalog · Offline" : "Unavailable · Tap to retry";
+    button.disabled = false;
+  } finally { loadingCatalogs.delete(kind); }
+}
+for (const key of ["gamepass","psplus"]) {
+  byId(key+"Wall").onclick = () => catalogs.has(key) ? openWall(key) : loadCatalog(key);
+}
+function refreshCatalogs() {
+  for (const key of ["gamepass","psplus"]) loadCatalog(key);
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && gameLibraryView.classList.contains("active")) refreshCatalogs();
+});
 let returnWall = null;
 function openWall(kind) {
   const movies = kind === "movies";
-  const items = (movies ? getCollectionMovies() : getCollectionGames())
+  const items = (catalogs.get(kind)?.slice() || (movies ? getCollectionMovies() : getCollectionGames()))
     .sort(compareTitles)
     .map(item => ({ item, src: assetPath(item.poster || item.cover || item.background) }))
     .filter(entry => entry.src);
@@ -353,7 +393,7 @@ function showView(targetView, activeLibrary = "") {
 
 function showHome() { showView(homeView); }
 function showMovieLibrary() { renderMovies(); showView(movieLibraryView, "movies"); }
-function showGameLibrary() { renderGames(); showView(gameLibraryView, "games"); }
+function showGameLibrary() { refreshCatalogs(); renderGames(); showView(gameLibraryView, "games"); }
 function showPlaylistLibrary() { renderPlaylists(); showView(playlistLibraryView, "playlists"); }
 function showWishlistLibrary() { renderWishlist(); showView(wishlistLibraryView, "wishlist"); }
 
@@ -1073,8 +1113,8 @@ function showGameDetail(game) {
       <div class="detail-content"><img class="detail-poster" src="${poster}" alt="${title}">
         <div class="detail-copy"><h2>${title}</h2><p class="detail-edition">${escapeHtml(platformName)}</p>
           <div class="detail-meta">${game.release ? `<span>${escapeHtml(game.release)}</span>` : ""}${game.rating ? `<span>${escapeHtml(game.rating)}</span>` : ""}${game.players ? `<span>${escapeHtml(game.players)} Players</span>` : ""}</div>
-          <dl class="game-detail-list">${detailRow("Platform", platformName)}${detailRow("Genre", valueList(game.genre).join(", "))}${detailRow("Developer", game.developer)}${detailRow("Publisher", game.publisher)}${detailRow("Collection", game.collection)}${detailRow("Ownership", ownership)}</dl>
-        </div><div class="detail-actions"><button id="gameDetailBackButton" class="back-button" type="button">← Back to Games</button></div>
+          <dl class="game-detail-list">${detailRow("Platform", platformName)}${detailRow("Genre", valueList(game.genre).join(", "))}${detailRow("Developer", game.developer)}${detailRow("Publisher", game.publisher)}${detailRow("Collection", game.collection)}${detailRow("Ownership", ownership)}${detailRow("Included with", game.access)}</dl>
+        </div><div class="detail-actions">${game.store && game.access ? `<a class="back-button" href="${escapeHtml(game.store)}" target="_blank" rel="noopener noreferrer">Open store</a>` : ""}<button id="gameDetailBackButton" class="back-button" type="button">← Back to Games</button></div>
       </div></article>`;
   bindDetailBack("gameDetailBackButton", showGameLibrary);
   showView(gameDetailView, "games");

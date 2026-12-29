@@ -92,6 +92,7 @@ const playbackManager = new PlaybackManager({
 //
 
 app.use(express.json());
+require("./subscriptions").registerSubscriptions(app);
 
 //
 // Health Check

@@ -2964,3 +2964,17 @@ dialog.cover-wall {
   -webkit-touch-callout:none; user-select:none; -webkit-user-select:none;
 }
 .cover-wall canvas:active { cursor:grabbing }
+
+.subscription-walls {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; margin-top:.55rem;
+}
+.subscription-walls button {
+  padding:.7rem .25rem; color:var(--text-main); font-size:clamp(.83rem,2vw,1rem);
+  border-left:3px solid #65bd72; background:linear-gradient(105deg,#14261b,#111);
+}
+.subscription-walls #psplusWall {
+  border-left-color:#ebc354; background:linear-gradient(105deg,#292419,#111);
+}
+.subscription-walls small {
+  display:block; margin-top:.22rem; font-size:.74rem; font-weight:400; color:var(--text-muted);
+}
