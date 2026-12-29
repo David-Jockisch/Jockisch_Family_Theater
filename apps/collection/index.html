@@ -413,11 +413,11 @@
         </div>
         <div class="pc-tools">
           <button id="pcWall" type="button" class="subview-tab" disabled>PC Cover Wall</button>
-          <button id="pcChoose" type="button" class="subview-tab">Import PC</button>
+          <button id="pcChoose" type="button" class="subview-tab">Local import</button>
           <button id="pcEdit" type="button" class="subview-tab" hidden>Review</button>
           <input type="file" id="pcFile" accept=".json,application/json" hidden>
         </div>
-        <small id="pcStatus" aria-live="polite">Import a JFT PC file to save games on this device.</small>
+        <small id="pcStatus" aria-live="polite">Loading PC collection…</small>
         <div class="subscription-walls" aria-label="Subscription cover walls">
           <button id="gamepassWall" type="button" class="subview-tab" aria-haspopup="dialog">
             PC Game Pass <small id="gamepassStatus" aria-live="polite">Cover Wall</small>
@@ -587,7 +587,7 @@
   ></script>
   <dialog id="pcReview" aria-labelledby="pcHeading">
     <h2 id="pcHeading">PC library</h2>
-    <p>Saving replaces this browser’s PC list. Console and subscription libraries stay unchanged.</p>
+    <p>Changes to this selection apply only on this device. The published library stays unchanged.</p>
     <input type="search" id="pcSearch" placeholder="Search titles or stores" aria-label="Search PC library">
     <label><input type="checkbox" id="pcOnly"> Show set-aside titles only</label>
     <div id="pcRows"></div>

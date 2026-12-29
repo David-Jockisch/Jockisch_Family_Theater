@@ -1,4 +1,6 @@
-// PC inventory stays in this browser. Never send the imported file to the server.
+import published from "./pc-catalog.js";
+// Public base catalog plus optional device-only additions and selections.
+const covers=new Map(published.filter(g=>g.cover).map(g=>[g.title,new URL(g.cover,import.meta.url).href]));
 const byId = id => document.getElementById(id);
 function storage(data) {
   return new Promise((resolve,reject) => {
@@ -50,13 +52,23 @@ export function setupPC(update) {
   const file=byId('pcFile'), status=byId('pcStatus'), review=byId('pcReview');
   let current, urls=[];
   function apply(data) {
-    const games=parse(data);
+    const local=parse(data);
+    const byTitle=new Map(local.map(g=>[g.title,g]));
+    for (const game of parse({format:"jft-pc-1",games:published})) {
+      const override=byTitle.get(game.title);
+      if (override) {
+        game.review=override.review;
+        game.poster=override.poster;
+      }
+      byTitle.set(game.title,game);
+    }
+    const games=[...byTitle.values()];
     current=data;
     const chosen=games.filter(g=>!g.review);
     for (const url of urls) URL.revokeObjectURL(url);
     urls=[];
     for (const g of chosen) {
-      if (!g.poster) {g.poster=makePoster(g.title); continue;}
+      if (!g.poster) {g.poster=covers.get(g.title) || makePoster(g.title); continue;}
       const bytes=Uint8Array.from(atob(g.poster.split(',')[1]),c=>c.charCodeAt(0));
       g.poster=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));
       urls.push(g.poster);
@@ -64,10 +76,12 @@ export function setupPC(update) {
     update(chosen);
     byId('pcWall').disabled=!chosen.length;
     byId('pcWall').textContent='PC Cover Wall · '+chosen.length;
-    status.textContent=games.length-chosen.length+' set aside · Saved on this device';
+    status.textContent=published.length+' published · '+(games.length-chosen.length)+' set aside on this device';
     byId('pcEdit').hidden=false;
   }
   function preview(data) {
+    const localTitles=new Set(data.games.map(g=>g.title));
+    data={format:data.format,games:[...data.games,...published.filter(g=>!localTitles.has(g.title))]};
     const games=parse(data);
     const list=byId('pcRows'), count=byId('pcCount');
     list.replaceChildren();
@@ -106,5 +120,8 @@ export function setupPC(update) {
     catch {status.textContent='Choose a valid JFT PC library JSON file.';}
     file.value='';
   };
-  storage().then(data=>{if(data && !current) apply(data);}).catch(()=>status.textContent='Browser storage unavailable');
+  const base={format:'jft-pc-1',games:published};
+  apply(base);
+  storage().then(data=>{if(data && current===base && !review.open) apply(data);})
+    .catch(()=>status.textContent='Published PC library · Local storage unavailable');
 }
