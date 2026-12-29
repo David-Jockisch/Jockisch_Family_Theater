@@ -1,0 +1,28 @@
+name: Refresh JFT subscription catalogs
+on:
+  schedule:
+    - cron: '27 10 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: jft-catalogs
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: mobile_importer
+      - name: Fetch US catalogs
+        run: node server/publish-subscriptions.js
+      - name: Publish successful feeds
+        if: always() && !cancelled()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/collection/catalogs/gamepass.json apps/collection/catalogs/psplus.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh US game subscriptions"
+            git push origin HEAD:mobile_importer
+          fi
