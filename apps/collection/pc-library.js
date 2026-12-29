@@ -75,7 +75,7 @@ export function setupPC(update) {
     }
     update(chosen);
     byId('pcWall').disabled=!chosen.length;
-    byId('pcWall').textContent='PC Cover Wall · '+chosen.length;
+    byId('pcWall').innerHTML='PC <small>'+chosen.length+' covers</small>';
     status.textContent=published.length+' published · '+(games.length-chosen.length)+' set aside on this device';
     byId('pcEdit').hidden=false;
   }

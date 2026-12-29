@@ -2965,20 +2965,6 @@ dialog.cover-wall {
 }
 .cover-wall canvas:active { cursor:grabbing }
 
-.subscription-walls {
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; margin-top:.55rem;
-}
-.subscription-walls button {
-  padding:.7rem .25rem; color:var(--text-main); font-size:clamp(.83rem,2vw,1rem);
-  border-left:3px solid #65bd72; background:linear-gradient(105deg,#14261b,#111);
-}
-.subscription-walls #psplusWall {
-  border-left-color:#ebc354; background:linear-gradient(105deg,#292419,#111);
-}
-.subscription-walls small {
-  display:block; margin-top:.22rem; font-size:.74rem; font-weight:400; color:var(--text-muted);
-}
-
 .pc-tools, #pcReview form {display:flex; gap:.5rem; margin:.55rem 0}
 .pc-tools button {flex:1; padding:.35rem; font-size:.84rem}
 .pc-tools #pcWall {flex:1.6; color:var(--accent-light)}
@@ -2992,3 +2978,55 @@ dialog.cover-wall {
 #pcReview input[type=checkbox] {accent-color:var(--accent-light);width:1.1rem;height:1.1rem;flex-shrink:0}
 #pcRows {max-height:40dvh;overflow:auto;overscroll-behavior:contain;margin-bottom:.6rem}
 #pcRows label {font-size:.9rem;border-top:1px solid var(--border)}
+
+/* Games library */
+.collection-app {padding-top:calc(1rem + env(safe-area-inset-top));padding-inline:max(1.1rem,env(safe-area-inset-left)) max(1.1rem,env(safe-area-inset-right))}
+.play-hub {margin:1rem 0;border:1px solid #543923;border-radius:1rem;overflow:hidden;background:#17130f}
+#allWall {position:relative;display:flex;align-items:center;width:100%;min-height:clamp(7rem,13vw,11rem);padding:1rem clamp(1rem,3vw,2.5rem);border:0;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#362012,#17110c 60%);text-align:left;cursor:pointer}
+.wall-art {display:flex;position:absolute;inset:-12% -2% -12% auto;transform:skewX(-9deg);width:65%;gap:3px;z-index:-2}
+.wall-art img {min-width:0;flex:1;object-fit:cover}
+#allWall:before {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#29190f 1%,#24160ef5 36%,#21140cce 46%,transparent 73%),linear-gradient(0deg,#08040177,transparent 58%);z-index:-1}
+#allWall:hover .wall-art {filter:brightness(1.17)}
+.wall-copy {display:grid;gap:.26rem;text-shadow:0 1px 5px #140900}
+.wall-copy strong {font:700 clamp(1.25rem,3vw,2.25rem)/1.2 Georgia,serif;letter-spacing:-.025em;color:#fff5df}
+.wall-copy strong span,.wall-kicker {color:#efb378}
+.wall-kicker {font-size:.66rem;letter-spacing:.16em;font-weight:800;text-transform:uppercase}
+.wall-copy small {color:#e1cbb7;font-size:.81rem}
+#wallOptions summary {display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 1rem;cursor:pointer;font-size:.86rem;font-weight:600;color:#e4c9ad;border-top:1px solid #593f2a;list-style:none}
+#wallOptions summary::-webkit-details-marker {display:none}
+#wallOptions summary:after {content:"";border:solid currentColor;border-width:0 1.5px 1.5px 0;width:7px;height:7px;transform:rotate(45deg);margin-right:.2rem}
+#wallOptions[open] summary:after {transform:rotate(225deg)}
+.wall-grid {display:grid;grid-template-columns:repeat(4,1fr);padding:0 .65rem;gap:.5rem}
+.wall-grid button,.game-browse button {background:#131313;border:1px solid var(--border);border-radius:.7rem;cursor:pointer;font-size:.87rem;font-weight:650;min-height:44px}
+.wall-grid button {padding:.7rem .45rem}
+.wall-grid small {display:block;font-weight:400;color:var(--text-muted);margin-top:.3rem}
+#wallOptions .wall-tip {padding:0 1rem .9rem;font-size:.76rem}
+.game-browse,.game-switch {display:flex;gap:.5rem;align-items:center}
+.game-switch {flex:1;gap:.2rem;border-radius:.8rem;background:#111;border:1px solid var(--border);padding:.15rem}
+.game-switch button {min-height:38px;color:var(--text-muted);background:transparent;border-color:transparent;flex:1}
+.game-switch .active,.game-browse button:hover,.wall-grid button:hover {background:#302013;border-color:#76512f;color:#efb378}
+#pcManage {width:46px;color:#ddc4ab;letter-spacing:.12em}
+#gameLibraryView .filter-panel {display:grid;padding:.6rem 0 .5rem;grid-template-columns:minmax(0,1fr) auto;gap:.55rem;align-items:center}
+#gameLibraryView .search-field {grid-column:1;margin:0;min-width:0}
+#gameFiltersToggle {min-height:2.85rem;width:auto;padding:0 .9rem;font-size:.86rem}
+#gameFilterOptions {display:none;grid-column:1/-1}
+#gameFilterOptions.open {display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:.5rem;align-items:end}
+.game-versions {margin:1rem 0;max-width:100%;color:var(--accent-light)}
+.game-versions select {min-width:0;width:100%;max-width:100%}
+@media(max-width:48rem){
+  .collection-header {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:.15rem 0 .65rem;gap:.65rem}
+  .collection-header .refresh-app-button {order:0;width:44px;min-height:44px;padding:0}
+  .refresh-app-label {display:none}
+  .library-counts {grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr)}
+  .library-count {min-width:0;padding:.45rem .2rem;border-radius:.75rem}
+  .library-count span:first-child {font-size:1.2rem}
+  .library-count span:last-child {font-size:.63rem;margin-top:2px}
+  .library-nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:.38rem 0;gap:.1rem}
+  .library-tab {padding:0;font-size:clamp(.72rem,3.4vw,.92rem)}
+  .play-hub {margin:.75rem 0}
+  .wall-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wall-art {width:62%}
+  .wall-art img:nth-child(n+4) {display:none}
+  #gameFilterOptions.open {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #clearGameFiltersButton {grid-column:1/-1}
+}

@@ -387,65 +387,52 @@
         class="view"
         aria-label="Game Library"
       >
-        <div class="library-subnav" role="tablist" aria-label="Game views">
-          <button
-            id="allGamesViewButton"
-            class="subview-tab active"
-            type="button"
-            role="tab"
-            aria-selected="true"
-          >
-            All Games
+        <div class="play-hub">
+          <button id="allWall" type="button" aria-haspopup="dialog">
+            <span class="wall-art" aria-hidden="true">
+              <img src="../../assets/posters/games/xbox360/halo-3.jpg" alt="">
+              <img src="../../assets/posters/games/xboxone/forza-horizon-4.jpg" alt="">
+              <img src="../../assets/posters/games/ps5/marvels-spider-man-2.jpg" alt="">
+              <img src="../../assets/posters/games/switch/the-legend-of-zelda-breath-of-the-wild.jpg" alt="">
+              <img src="../../assets/posters/games/ps5/ratchet-and-clank-rift-apart.jpg" alt="">
+              <img src="../../assets/posters/games/xboxone/red-dead-redemption-ii.jpg" alt="">
+            </span>
+            <span class="wall-copy"><span class="wall-kicker">Cover wall</span>
+              <strong>View all games <span aria-hidden="true">→</span></strong>
+              <small id="allWallCount" aria-live="polite">Loading libraries…</small>
+            </span>
           </button>
-
-          <button
-            id="platformGamesViewButton"
-            class="subview-tab"
-            type="button"
-            role="tab"
-            aria-selected="false"
-          >
-            By Platform
-          </button>
-          <button id="gameWall" type="button" class="subview-tab" aria-haspopup="dialog">
-            Cover Wall
-          </button>
+          <details id="wallOptions">
+            <summary>Browse by source</summary>
+            <div class="wall-grid">
+              <button id="gameWall" type="button">Console <small id="consoleCount"></small></button>
+              <button id="pcWall" type="button" disabled>PC</button>
+              <button id="gamepassWall" type="button">PC Game Pass <small id="gamepassStatus" aria-live="polite">Loading…</small></button>
+              <button id="psplusWall" type="button">PS Plus Premium <small id="psplusStatus" aria-live="polite">Loading…</small></button>
+            </div>
+            <small class="wall-tip">Pinch or scroll to zoom. Drag to move. Hold or press Esc to exit.</small>
+          </details>
         </div>
-        <div class="pc-tools">
-          <button id="pcWall" type="button" class="subview-tab" disabled>PC Cover Wall</button>
-          <button id="pcChoose" type="button" class="subview-tab">Local import</button>
-          <button id="pcEdit" type="button" class="subview-tab" hidden>Review</button>
-          <input type="file" id="pcFile" accept=".json,application/json" hidden>
+        <div class="game-browse">
+          <div class="game-switch" role="tablist" aria-label="My games">
+            <button id="allGamesViewButton" class="active" type="button" role="tab" aria-selected="true">My games</button>
+            <button id="platformGamesViewButton" type="button" role="tab" aria-selected="false">By platform</button>
+          </div>
+          <button id="pcManage" type="button" aria-label="Manage PC library" title="Manage PC library" aria-expanded="false" aria-controls="pcOptions">•••</button>
         </div>
-        <small id="pcStatus" aria-live="polite">Loading PC collection…</small>
-        <div class="subscription-walls" aria-label="Subscription cover walls">
-          <button id="gamepassWall" type="button" class="subview-tab" aria-haspopup="dialog">
-            PC Game Pass <small id="gamepassStatus" aria-live="polite">Cover Wall</small>
-          </button>
-          <button id="psplusWall" type="button" class="subview-tab" aria-haspopup="dialog">
-            PS Plus Premium <small id="psplusStatus" aria-live="polite">Cover Wall</small>
-          </button>
+        <div id="pcOptions" hidden>
+          <div class="pc-tools">
+            <button id="pcChoose" type="button" class="subview-tab">Local import</button>
+            <button id="pcEdit" type="button" class="subview-tab" hidden>Review PC games</button>
+            <input type="file" id="pcFile" accept=".json,application/json" hidden>
+          </div>
+          <small id="pcStatus" aria-live="polite"></small>
         </div>
-        <small class="wall-tip">Cover Wall · Pinch or scroll to zoom · Drag to move · Hold to exit</small>
-
         <div class="filter-panel">
           <label class="search-field" for="gameSearch">
-            <span class="search-label">Search Games</span>
-            <input id="gameSearch" type="search" placeholder="Search by title..." autocomplete="off">
+            <input id="gameSearch" type="search" aria-label="Search my games" placeholder="Search my games" autocomplete="off">
           </label>
-
-          <div class="mobile-filter-actions single-action" aria-label="Game filter controls">
-            <button
-              id="gameFiltersToggle"
-              class="secondary-button mobile-filter-toggle"
-              type="button"
-              aria-expanded="false"
-              aria-controls="gameFilterOptions"
-            >
-              Filters (0)
-            </button>
-          </div>
-
+          <button id="gameFiltersToggle" class="secondary-button" type="button" aria-expanded="false" aria-controls="gameFilterOptions">Filters</button>
           <div id="gameFilterOptions" class="filter-options">
           <label class="filter-field" for="gamePlatformFilter">
             <span>Platform</span>

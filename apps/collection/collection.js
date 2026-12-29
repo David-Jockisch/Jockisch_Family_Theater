@@ -286,7 +286,7 @@ function updateFilterCounts() {
   ].filter(Boolean).length;
 
   movieFiltersToggle.textContent = `Filters (${movieCount})`;
-  gameFiltersToggle.textContent = `Filters (${gameCount})`;
+  gameFiltersToggle.textContent = gameCount ? `Filters (${gameCount})` : "Filters";
 }
 
 function toggleFilterPanel(button, panel) {
@@ -318,6 +318,31 @@ function setActiveLibraryTab(activeLibrary) {
 const wall = createWall();
 const catalogs = new Map();
 const loadingCatalogs = new Set();
+const services = ["gamepass","psplus"];
+let combined = [];
+let wallSnapshot;
+byId("consoleCount").textContent = gameLibrary.length+" covers";
+byId("pcManage").onclick = () => {
+  const options = byId("pcOptions");
+  options.hidden = !options.hidden;
+  byId("pcManage").setAttribute("aria-expanded",String(!options.hidden));
+};
+function rebuildWall() {
+  const grouped = new Map();
+  // Match titles conservatively. Keep every version selectable, including remakes.
+  for (const game of [...getCollectionGames(), ...services.flatMap(k=>catalogs.get(k)||[])]) {
+    const key = game.title.normalize("NFC").replace(/[®™©]/g,"").replace(/[’‘]/g,"'").replace(/\s+/g," ").trim().toLowerCase();
+    if (!grouped.has(key)) grouped.set(key,{...game,versions:[]});
+    grouped.get(key).versions.push(game);
+  }
+  combined = [...grouped.values()];
+  const missing = services.filter(k=>!catalogs.has(k));
+  const waiting = missing.some(k=>loadingCatalogs.has(k));
+  byId("allWall").disabled = waiting;
+  byId("allWallCount").textContent = waiting ? "Loading libraries…" :
+    combined.length.toLocaleString("en-US")+" titles · "+(missing.length ? "Partial catalog" : "Hold to exit");
+}
+byId("allWall").onclick = () => openWall("all");
 async function loadCatalog(kind) {
   if (loadingCatalogs.has(kind)) return;
   loadingCatalogs.add(kind);
@@ -362,21 +387,23 @@ async function loadCatalog(kind) {
   } catch {
     status.textContent = catalogs.has(kind) ? "Saved catalog · Offline" : "Unavailable · Tap to retry";
     button.disabled = false;
-  } finally { loadingCatalogs.delete(kind); }
+  } finally { loadingCatalogs.delete(kind); rebuildWall(); }
 }
 for (const key of ["gamepass","psplus"]) {
   byId(key+"Wall").onclick = () => catalogs.has(key) ? openWall(key) : loadCatalog(key);
 }
 function refreshCatalogs() {
-  for (const key of ["gamepass","psplus"]) loadCatalog(key);
+  for (const key of services) loadCatalog(key);
+  rebuildWall();
 }
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && gameLibraryView.classList.contains("active")) refreshCatalogs();
 });
 let returnWall = null;
-function openWall(kind) {
+function openWall(kind, resume = false) {
+  if (kind === "all" && !resume) wallSnapshot = combined.slice();
   const movies = kind === "movies";
-  const items = (kind === "pc" ? pcGames.slice() : catalogs.get(kind)?.slice() || (movies ? getCollectionMovies() : gameLibrary.slice()))
+  const items = (kind === "all" ? wallSnapshot : kind === "pc" ? pcGames.slice() : catalogs.get(kind)?.slice() || (movies ? getCollectionMovies() : gameLibrary.slice()))
     .sort(compareTitles)
     .map(item => ({ item, src: assetPath(item.poster || item.cover || item.background) }))
     .filter(entry => entry.src);
@@ -397,7 +424,7 @@ function bindDetailBack(id, fallback) {
   button.textContent = "← Back to Cover Wall";
   button.onclick = () => {
     showView(kind === "movies" ? movieLibraryView : gameLibraryView, kind);
-    openWall(kind);
+    openWall(kind, true);
   };
 }
 
@@ -1123,7 +1150,7 @@ function detailRow(label, value) {
   return value ? `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd>` : "";
 }
 
-function showGameDetail(game) {
+function showGameDetail(game, versions = game.versions, selected = 0) {
   const title = escapeHtml(game.title || "Untitled");
   const poster = escapeHtml(assetPath(game.poster || game.background || game.cover));
   const platformName = platformNames[game.platform] || game.platform || "Other";
@@ -1136,6 +1163,24 @@ function showGameDetail(game) {
           <dl class="game-detail-list">${detailRow("Platform", platformName)}${detailRow("Genre", valueList(game.genre).join(", "))}${detailRow("Developer", game.developer)}${detailRow("Publisher", game.publisher)}${detailRow("Collection", game.collection)}${detailRow("Ownership", ownership)}${detailRow("Included with", game.access)}</dl>
         </div><div class="detail-actions">${game.store && game.access ? `<a class="back-button" href="${escapeHtml(game.store)}" target="_blank" rel="noopener noreferrer">Open store</a>` : ""}<button id="gameDetailBackButton" class="back-button" type="button">← Back to Games</button></div>
       </div></article>`;
+  if (versions?.length > 1) {
+    const label = document.createElement("label");
+    label.className = "filter-field game-versions";
+    label.textContent = "Ways to play";
+    const select = document.createElement("select");
+    versions.forEach((version,index) => {
+      const source = version.access || valueList(version.ownership).join(", ");
+      const platform = platformNames[version.platform] || version.platform;
+      select.add(new Option([platform,source,version.release].filter(Boolean).join(" · "),String(index)));
+    });
+    select.selectedIndex = selected;
+    select.onchange = () => {
+      showGameDetail(versions[select.selectedIndex],versions,select.selectedIndex);
+      gameDetail.querySelector("select").focus({preventScroll:true});
+    };
+    label.append(select);
+    gameDetail.querySelector(".game-detail-list").before(label);
+  }
   bindDetailBack("gameDetailBackButton", showGameLibrary);
   showView(gameDetailView, "games");
 }
@@ -2638,6 +2683,7 @@ if ("serviceWorker" in navigator) {
 
 setupPC(games => {
   pcGames = games;
+  rebuildWall();
   byId("gameCount").textContent = String(getCollectionGames().length);
   const filters = [gamePlatformFilter,gameGenreFilter,movieFormatFilter,movieCollectionFilter,movieRatingFilter,wishlistFormatFilter,wishlistPlatformFilter];
   const before = filters.map(select=>select.value);

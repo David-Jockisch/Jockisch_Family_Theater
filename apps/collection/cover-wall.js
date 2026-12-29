@@ -26,7 +26,7 @@ export function createWall() {
     ratio = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
-    if (!camera.rows) {
+    if (!camera.rows || camera.rows > items.length) {
       camera.rows = Math.min(items.length, Math.max(1,
         Math.round(Math.sqrt(items.length / (Math.max(width/height, 1.65) * aspect)))));
     }
