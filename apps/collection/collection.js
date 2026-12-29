@@ -1,3 +1,4 @@
+import { setupPC } from "./pc-library.js";
 import { createWall } from "./cover-wall.js";
 import gameLibrary from "../../library/games/game-library.js";
 import playlistLibrary from "../../library/playlists/playlist-library.js";
@@ -138,8 +139,9 @@ function getCollectionMovies() {
   return movieLibrary.filter(movie => movie.type !== "games-library");
 }
 
+let pcGames = [];
 function getCollectionGames() {
-  return Array.isArray(gameLibrary) ? gameLibrary.slice() : [];
+  return [...(Array.isArray(gameLibrary) ? gameLibrary : []), ...pcGames];
 }
 
 function getWishlistItems() {
@@ -194,7 +196,7 @@ function movieSearchText(movie) {
 
 function gameSearchText(game) {
   return [game.title, game.sortTitle, game.platform, platformNames[game.platform], game.release,
-    game.publisher, game.developer, ...valueList(game.genre), game.collection]
+    game.publisher, game.developer, game.ownership, ...valueList(game.genre), game.collection]
     .filter(Boolean).join(" ").toLowerCase();
 }
 
@@ -374,7 +376,7 @@ document.addEventListener("visibilitychange", () => {
 let returnWall = null;
 function openWall(kind) {
   const movies = kind === "movies";
-  const items = (catalogs.get(kind)?.slice() || (movies ? getCollectionMovies() : getCollectionGames()))
+  const items = (kind === "pc" ? pcGames.slice() : catalogs.get(kind)?.slice() || (movies ? getCollectionMovies() : gameLibrary.slice()))
     .sort(compareTitles)
     .map(item => ({ item, src: assetPath(item.poster || item.cover || item.background) }))
     .filter(entry => entry.src);
@@ -385,6 +387,7 @@ function openWall(kind) {
   });
 }
 byId("movieWall").onclick = () => openWall("movies");
+byId("pcWall").onclick = () => openWall("pc");
 byId("gameWall").onclick = () => openWall("games");
 
 function bindDetailBack(id, fallback) {
@@ -653,7 +656,7 @@ function createGameCard(game) {
     </div>
     <div class="game-card-copy">
       <h3 class="game-card-title">${title}</h3>
-      <p class="game-card-meta">${escapeHtml(game.release || "Year unknown")}</p>
+      <p class="game-card-meta">${escapeHtml(game.platform === "PC" ? game.ownership : game.release || "Year unknown")}</p>
     </div>`;
   card.addEventListener("click", () => showGameDetail(game));
   return card;
@@ -2632,3 +2635,13 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
+
+setupPC(games => {
+  pcGames = games;
+  byId("gameCount").textContent = String(getCollectionGames().length);
+  const filters = [gamePlatformFilter,gameGenreFilter,movieFormatFilter,movieCollectionFilter,movieRatingFilter,wishlistFormatFilter,wishlistPlatformFilter];
+  const before = filters.map(select=>select.value);
+  populateFilters();
+  filters.forEach((select,i)=>{select.value=before[i];});
+  renderGames();
+});

@@ -411,6 +411,13 @@
             Cover Wall
           </button>
         </div>
+        <div class="pc-tools">
+          <button id="pcWall" type="button" class="subview-tab" disabled>PC Cover Wall</button>
+          <button id="pcChoose" type="button" class="subview-tab">Import PC</button>
+          <button id="pcEdit" type="button" class="subview-tab" hidden>Review</button>
+          <input type="file" id="pcFile" accept=".json,application/json" hidden>
+        </div>
+        <small id="pcStatus" aria-live="polite">Import a JFT PC file to save games on this device.</small>
         <div class="subscription-walls" aria-label="Subscription cover walls">
           <button id="gamepassWall" type="button" class="subview-tab" aria-haspopup="dialog">
             PC Game Pass <small id="gamepassStatus" aria-live="polite">Cover Wall</small>
@@ -578,5 +585,15 @@
     type="module"
     src="./collection.js"
   ></script>
+  <dialog id="pcReview" aria-labelledby="pcHeading">
+    <h2 id="pcHeading">PC library</h2>
+    <p>Saving replaces this browser’s PC list. Console and subscription libraries stay unchanged.</p>
+    <input type="search" id="pcSearch" placeholder="Search titles or stores" aria-label="Search PC library">
+    <label><input type="checkbox" id="pcOnly"> Show set-aside titles only</label>
+    <div id="pcRows"></div>
+    <p id="pcCount" aria-live="polite"></p>
+    <form method="dialog"><button class="subview-tab">Cancel</button>
+    <button id="pcSave" class="subview-tab active" type="button">Save PC library</button></form>
+  </dialog>
 </body>
 </html>

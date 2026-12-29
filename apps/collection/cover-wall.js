@@ -111,6 +111,12 @@ export function createWall() {
         }
         const k = Math.max(dw/img.width, dh/img.height);
         ctx.drawImage(img,(img.width-dw/k)/2,(img.height-dh/k)/2,dw/k,dh/k,left,top,dw,dh);
+        if (src.startsWith("blob:") && img.width>img.height) {
+          ctx.fillStyle="rgba(0,0,0,.68)";
+          ctx.fillRect(left,top,dw,dh);
+          const banner=dw*img.height/img.width;
+          ctx.drawImage(img,left,top+(dh-banner)/2,dw,banner);
+        }
       }
     }
     let budget = 18000000;
