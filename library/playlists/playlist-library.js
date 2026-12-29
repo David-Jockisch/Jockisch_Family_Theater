@@ -11,6 +11,7 @@ import doomsdayEssentials from "./doomsday-essential.js";
 import starWarsJourney from "./star-wars-journey.js";
 
 const playlistLibrary = [
+  starWarsJourney,
   doomsdayPrep,
   doomsdayEssentials,
   hungerGames,
@@ -19,8 +20,7 @@ const playlistLibrary = [
   spiderVerse,
   wizardingWorld,
   worldWarII,
-  jurassicUniverse,
-  starWarsJourney
+  jurassicUniverse
 ];
 
 export default playlistLibrary;

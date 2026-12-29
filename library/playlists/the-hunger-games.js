@@ -8,11 +8,6 @@ const hungerGames = {
 
   poster: "/assets/playlists/the-hunger-games.jpg",
 
-  event: {
-    title: "The Hunger Games: Sunrise on the Reaping",
-    date: "2026-11-20"
-  },
-
   items: [
 
     // =====================================

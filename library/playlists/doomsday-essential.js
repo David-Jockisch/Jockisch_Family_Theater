@@ -1,17 +1,12 @@
 const doomsdayEssentials = {
   id: "doomsday-essentials",
 
-  title: "Marvel Confirmed Playlist",
+  title: "Doomsday Essentials",
 
   description:
     "Marvel's confirmed watchlist leading into Avengers: Doomsday.",
 
   poster: "/assets/playlists/doomsday-prep-essentials.jpg",
-
-  event: {
-    title: "Avengers: Doomsday",
-    date: "2026-12-17"
-  },
 
   items: [
     // =====================================

@@ -1,14 +1,9 @@
 const doomsdayPrep = {
   id: "avengers-doomsday-prep",
-  title: "Avengers: Doomsday Full Prep",
+  title: "Full MCU Watch Order",
   description:
-    "A complete Marvel watch order based on the supplied Marvel Watchlist page, including films, television episodes, and specially placed credit scenes.",
+    "Follow the MCU through films, TV episodes, and credit scenes, with related Marvel stories woven into the watch order.",
   poster: "/assets/playlists/doomsday-prep.jpg",
-
-  event: {
-    title: "Avengers: Doomsday",
-    date: "2026-12-17"
-  },
 
   items: [
     // Legacy: WWII & The 1940s
