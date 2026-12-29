@@ -162,7 +162,7 @@ function getUsRating(movie) {
 }
 
 async function requestTMDb(token, endpoint, query = {}) {
-  if (!token) throw new Error('TMDB_ACCESS_TOKEN is missing from .env.');
+  if (!token) throw new Error('Movie search needs a TMDB token. Run Repair Movie Importer.cmd on the JFT server PC.');
   const url = new URL(`${TMDB_API_BASE}${endpoint}`);
   Object.entries(query).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value));
@@ -408,7 +408,7 @@ function registerImporterRoutes(app, options = {}) {
   const movieBackupDir = path.join(projectRoot, 'backups', 'movie-imports');
   const gameBackupDir = path.join(projectRoot, 'backups', 'game-imports');
   const wishlistBackupDir = path.join(projectRoot, 'backups', 'wishlist-imports');
-  const token = process.env.TMDB_ACCESS_TOKEN;
+  const movieToken = require('./movie-token').readToken;
   const clientId = process.env.TWITCH_CLIENT_ID;
   const clientSecret = process.env.TWITCH_CLIENT_SECRET;
 
@@ -418,11 +418,11 @@ function registerImporterRoutes(app, options = {}) {
   const loadWishlist = () => loadArray(wishlistFile, 'wishlistLibrary', true);
 
   async function fullMovie(tmdbId) {
-    return requestTMDb(token, `/movie/${Number(tmdbId)}`, { append_to_response: 'release_dates', language: 'en-US' });
+    return requestTMDb(movieToken(), `/movie/${Number(tmdbId)}`, { append_to_response: 'release_dates', language: 'en-US' });
   }
 
   async function findTMDbByTitle(title, year = "") {
-    const data = await requestTMDb(token, '/search/movie', {
+    const data = await requestTMDb(movieToken(), '/search/movie', {
       query: title,
       include_adult: 'false',
       language: 'en-US'
@@ -625,7 +625,7 @@ function registerImporterRoutes(app, options = {}) {
   };
 
   app.get('/api/importer/status', wrap(async (req, res) => {
-    res.json({ success: true, tmdbConfigured: Boolean(token), igdbConfigured: Boolean(clientId && clientSecret), projectRoot });
+    res.json({ success: true, tmdbConfigured: Boolean(movieToken()), igdbConfigured: Boolean(clientId && clientSecret), projectRoot });
   }));
 
   app.get('/api/importer/platforms', (req, res) => res.json({ success: true, platforms: PLATFORM_OPTIONS }));
@@ -633,7 +633,7 @@ function registerImporterRoutes(app, options = {}) {
   app.get('/api/importer/movies/search', wrap(async (req, res) => {
     const q = String(req.query.q || '').trim();
     if (!q) return res.status(400).json({ success: false, error: 'Search title is required.' });
-    const data = await requestTMDb(token, '/search/movie', { query: q, include_adult: 'false', language: 'en-US' });
+    const data = await requestTMDb(movieToken(), '/search/movie', { query: q, include_adult: 'false', language: 'en-US' });
     res.json({ success: true, results: (data.results || []).slice(0, 12).map(movie => ({
       id: movie.id, title: movie.title, year: releaseYear(movie.release_date), overview: movie.overview || '',
       posterUrl: movie.poster_path ? `${TMDB_IMAGE_BASE}${movie.poster_path}` : null
@@ -828,3 +828,4 @@ function registerImporterRoutes(app, options = {}) {
 }
 
 module.exports = { registerImporterRoutes, PLATFORM_OPTIONS };
+
