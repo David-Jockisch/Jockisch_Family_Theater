@@ -2,3 +2,5 @@
 tools/mpv/mpv.exe
 node_modules/
 .env
+.env.*
+!.env.example
