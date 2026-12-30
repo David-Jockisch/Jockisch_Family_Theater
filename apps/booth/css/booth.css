@@ -1050,3 +1050,225 @@ h1 {
       calc(2rem + env(safe-area-inset-bottom));
   }
 }
+
+/* Collection palette and poster wall. All artwork is from the local movie shelf. */
+:root {
+  --panel-bg: #18120e;
+  --panel-soft: #21170f;
+  --border: #503624;
+  --text-main: #fff3de;
+  --text-muted: #dec5ad;
+  --accent-light: #efb378;
+  --shadow: 0 10px 28px #0005;
+}
+
+.booth-header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(1.25rem, 5vw, 2.4rem) 1.15rem;
+  border: 1px solid #593c25;
+  border-radius: 1.1rem;
+  background: linear-gradient(115deg, #362012, #17110c 66%);
+  text-shadow: 0 2px 6px #140900;
+}
+
+.booth-header::before,
+.booth-header::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.booth-header::before {
+  z-index: -2;
+  top: 50%;
+  right: -3%;
+  aspect-ratio: 2;
+  width: max(62%, 17rem);
+  transform: translateY(-50%) skewX(-9deg);
+  background:
+    url("/assets/posters/movies/1917.jpg") left center / 33% 100%,
+    url("/assets/posters/movies/avatar/avatar.jpg") center / 33% 100%,
+    url("/assets/posters/movies/batman/the-dark-knight.jpg") right center / 33% 100%;
+  background-repeat: no-repeat;
+}
+
+.booth-header::after {
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(95deg, #29190f 12%, #24160ff5 36%, #21140ca8 60%, transparent 90%),
+    linear-gradient(0deg, #08040199, transparent 68%);
+}
+
+.eyebrow {
+  font-size: clamp(.61rem, 2.6vw, .72rem);
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+h1, .collection-title, .detail-card h2, .builder-hero h3 {
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.collection-row {
+  --shelf: #21170f;
+  --rim: #503624;
+  --light: #efb378;
+  margin-bottom: 1rem;
+  border: 1px solid var(--rim);
+  border-radius: 1.1rem;
+  background: linear-gradient(115deg, var(--shelf), #100d0b 82%);
+}
+
+.collection-title {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  border: 0;
+  padding: 1rem 1rem .55rem;
+  margin: 0;
+  font-size: clamp(1.25rem, 4vw, 1.6rem);
+}
+
+.collection-title::before {
+  content: "";
+  flex: none;
+  width: .22rem;
+  height: .95em;
+  border-radius: 1rem;
+  background: var(--light);
+}
+
+.poster-strip {
+  padding: .35rem 1rem 1rem;
+  scroll-padding-inline: 1rem;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.movie-tile {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(135deg, var(--shelf), #130f0c);
+  border-color: var(--rim);
+  border-radius: .85rem;
+  box-shadow: 0 4px 10px #0004;
+}
+
+.movie-tile img { flex: none; }
+.movie-tile:hover, .movie-tile:focus-visible { border-color: var(--light); }
+
+.movie-tile-title, .game-tile-title {
+  position: static;
+  padding: .7rem;
+  border: 0;
+  background: transparent;
+  font: 700 1rem/1.22 Georgia, serif;
+  overflow-wrap: anywhere;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* A single poster shares a row with its existing title. */
+.collection-row:has(.single-movie-tile) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.collection-row:has(.single-movie-tile) .collection-title { padding-block: 1rem; }
+.poster-strip:has(.single-movie-tile) { padding: .75rem .85rem .75rem 0; }
+.single-movie-tile { width: clamp(6rem, 25vw, 8rem); }
+
+#gameRows .collection-row:has(img[src*="/games/ps"]) {
+  --shelf: #11264b;
+  --rim: #264e88;
+  --light: #92beff;
+}
+
+#gameRows .collection-row:has(img:is([src*="/games/xbox"], [src*="/games/seriesx"])) {
+  --shelf: #102f1b;
+  --rim: #28633a;
+  --light: #86e097;
+}
+
+#gameRows .collection-row:has(img[src*="/games/switch/"]) {
+  --shelf: #41151b;
+  --rim: #803239;
+  --light: #ff9a9f;
+}
+
+/* Detail, presentation setup and ready screens use the selected cover. */
+.detail-hero, .builder-hero {
+  min-height: calc(100svh - 3rem);
+  background: var(--panel-bg);
+}
+
+.detail-hero::before, .builder-hero::before {
+  filter: blur(9px) brightness(.64);
+  transform: scale(1.06);
+}
+
+.detail-hero::after, .builder-hero::after {
+  background:
+    linear-gradient(110deg, #1b100bd9, transparent 85%),
+    linear-gradient(180deg, #110b0866, #18120ef5 58%, #0f0c0a);
+}
+
+.detail-card img {
+  width: min(65vw, 15rem, 32svh);
+  border-color: #936744;
+  box-shadow: 0 12px 30px #0009;
+}
+
+.detail-meta { color: var(--text-muted); line-height: 1.45; }
+.builder-hero h2 { margin-bottom: .85rem; }
+.builder-hero h3, .detail-card h2 { font-size: clamp(1.8rem, 7vw, 2.6rem); }
+.builder-option { background: #18120eef; }
+.builder-option strong { overflow-wrap: anywhere; min-width: 0; }
+
+.builder-option:has(input:checked) {
+  border-color: #92603b;
+  background: linear-gradient(105deg, #432914f5, #21170ff5);
+}
+
+.builder-option:has(input) input { accent-color: #efb378; }
+
+.primary-button {
+  background: linear-gradient(115deg, #ffd19a, #e89c59);
+  border-color: #ffcc91;
+  color: #261506;
+  box-shadow: 0 5px 18px #13090366;
+}
+
+.primary-button:enabled:is(:hover, :focus-visible) {
+  background: linear-gradient(115deg, #ffdfba, #f7b97d);
+}
+
+.primary-button:disabled {
+  background: #3a291c;
+  border-color: #765438;
+  color: #e4c9ad;
+  cursor: wait;
+}
+
+:is(.back-button, .secondary-button, .builder-back-button):is(:hover, :focus-visible) {
+  background: #352317;
+  border-color: #996339;
+}
+
+button:focus-visible, .builder-option:has(input:focus-visible) {
+  outline: 2px solid #ffcf98;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view.slide-in-right, .view.slide-in-left, .collection-row { animation: none; }
+  .movie-tile, #app { transition: none; }
+}
