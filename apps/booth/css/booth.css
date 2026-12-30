@@ -1272,3 +1272,100 @@ button:focus-visible, .builder-option:has(input:focus-visible) {
   .view.slide-in-right, .view.slide-in-left, .collection-row { animation: none; }
   .movie-tile, #app { transition: none; }
 }
+
+/* Booth movie shelves. The ledge stays fixed while cases slide over it. */
+#movieRows .collection-row {
+  --deck: 1.65rem;
+  --lip: .85rem;
+  position: relative;
+  isolation: isolate;
+  margin: 0 0 1.15rem;
+  border: 0;
+  border-radius: .55rem .55rem 0 0;
+  background:
+    radial-gradient(ellipse 80% 100% at 50% 0%, #ffc17421, transparent 82%),
+    linear-gradient(90deg, #080503aa, transparent 12% 88%, #080503aa),
+    linear-gradient(#27180e, #110d0a 75%, #211207);
+  box-shadow: inset 0 .6rem 1.1rem #0007;
+}
+
+#movieRows .collection-row::before,
+#movieRows .collection-row::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+}
+
+#movieRows .collection-row::before {
+  bottom: var(--lip);
+  height: var(--deck);
+  clip-path: polygon(.8rem 0, calc(100% - .8rem) 0, 100% 100%, 0 100%);
+  background:
+    repeating-linear-gradient(178deg, #ffe0b712 0 1px, transparent 1px 4px),
+    linear-gradient(#271408, #704122 60%, #a56939);
+}
+
+#movieRows .collection-row::after {
+  bottom: 0;
+  height: var(--lip);
+  box-sizing: border-box;
+  border-top: 1px solid #e2ac71;
+  border-bottom: 2px solid #24130b;
+  border-radius: 0 0 .2rem .2rem;
+  background:
+    linear-gradient(90deg, #180a0577, transparent 35% 65%, #180a0577),
+    repeating-linear-gradient(1deg, #270f0644 0 1px, transparent 1px 3px),
+    linear-gradient(#92572f, #532c16 75%, #381c0f);
+  box-shadow: 0 .4rem .6rem #000a;
+}
+
+#movieRows .collection-title {
+  color: #ffdfb4;
+  text-shadow: 0 2px 4px #000b;
+  padding-inline: 1.15rem;
+}
+
+#movieRows .poster-strip {
+  position: relative;
+  padding-bottom: calc(var(--lip) + var(--deck) * .45);
+  align-items: stretch;
+}
+
+#movieRows .movie-tile {
+  border: 1px solid #665344;
+  border-radius: .32rem;
+  padding: 3px 3px 3px 6px;
+  background: linear-gradient(90deg, #090807, #473f37 3px, #141211 6px, #191410);
+  box-shadow: .25rem .32rem .4rem #0009, 0 .1rem .12rem #000b;
+}
+
+#movieRows .movie-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(117deg, #fff2, transparent 27% 80%, #fff1);
+  box-shadow: inset 0 1px #ffffff42, inset 1px 0 #ffffff29;
+  pointer-events: none;
+}
+
+#movieRows .movie-tile-title {
+  padding: .55rem .4rem;
+  font-size: .94rem;
+  line-height: 1.18;
+}
+
+#movieRows .movie-tile:is(:hover, :focus-visible) {
+  border-color: #ffca83;
+  box-shadow: 0 0 .8rem #f1ab5633, 0 .35rem .5rem #000a;
+}
+
+#movieRows .collection-row:has(.single-movie-tile) .poster-strip {
+  align-self: end;
+  padding-inline: .5rem 1.15rem;
+}
+
+#movieRows .collection-row:has(.single-movie-tile) .collection-title {
+  padding-bottom: calc(1rem + var(--deck));
+}
