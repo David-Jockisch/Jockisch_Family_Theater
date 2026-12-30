@@ -1,3 +1,4 @@
+import { buildShelves, movieForDisplay } from "./movie-shelves.js";
 import { setupPC } from "./pc-library.js";
 import { createWall } from "./cover-wall.js";
 import gameLibrary from "../../library/games/game-library.js";
@@ -136,7 +137,7 @@ function getMovieFormat(movie) {
 
 function getCollectionMovies() {
   if (typeof movieLibrary === "undefined" || !Array.isArray(movieLibrary)) return [];
-  return movieLibrary.filter(movie => movie.type !== "games-library");
+  return movieLibrary.filter(movie => movie.type !== "games-library").map(movieForDisplay);
 }
 
 let pcGames = [];
@@ -217,7 +218,7 @@ function fillSelect(select, values, firstLabel, labelFor = value => value) {
 function populateFilters() {
   const movies = getCollectionMovies();
   fillSelect(movieFormatFilter, ["4K", "Blu-ray", "DVD", "Digital"].filter(format => movies.some(movie => getMovieFormat(movie) === format)), "All Formats");
-  fillSelect(movieCollectionFilter, uniqueSorted(movies.map(movie => movie.collection)), "All Collections");
+  fillSelect(movieCollectionFilter, uniqueSorted(shelves.map(group => group.name)), "All Collections");
   fillSelect(movieRatingFilter, uniqueSorted(movies.map(movie => movie.rating)), "All Ratings");
 
   const games = getCollectionGames();
@@ -245,13 +246,13 @@ function populateFilters() {
 function getFilteredMovies() {
   const query = normalizeText(movieSearch.value);
   const format = movieFormatFilter.value;
-  const collection = movieCollectionFilter.value;
+  const collection = shelves.find(group => group.name === movieCollectionFilter.value);
   const rating = movieRatingFilter.value;
 
   const filtered = getCollectionMovies().filter(movie => {
     return (!query || movieSearchText(movie).includes(query)) &&
       (!format || getMovieFormat(movie) === format) &&
-      (!collection || movie.collection === collection) &&
+      (!collection || collection.movies.some(item => item.id === movie.id)) &&
       (!rating || movie.rating === rating);
   });
 
@@ -464,53 +465,84 @@ function createMovieCard(movie) {
   return card;
 }
 
-function collectionGroups() {
-  const query = normalizeText(movieSearch.value);
-  const groups = new Map();
+const {curated, franchises} = buildShelves(getCollectionMovies());
+const shelves = [...curated, ...franchises];
+const shelfPath = [];
+let libraryQuery = "";
+const shelfHeader = document.createElement("div");
+shelfHeader.className = "shelf-header";
+shelfHeader.hidden = true;
+movieLibraryView.querySelector(".filter-panel").before(shelfHeader);
 
-  getCollectionMovies().forEach(movie => {
-    const name = String(movie.collection || movie.title || "Uncategorized").trim();
-    if (!groups.has(name)) groups.set(name, []);
-    groups.get(name).push(movie);
-  });
-
-  return [...groups.entries()]
-    .filter(([name, movies]) => {
-      if (!query) return true;
-      return normalizeText(name).includes(query) ||
-        movies.some(movie => movieSearchText(movie).includes(query));
-    })
-    .sort(([a], [b]) => a.localeCompare(b, undefined, {
-      sensitivity: "base",
-      numeric: true
-    }));
+function enterShelf(group) {
+  shelfPath.push({ group, query: movieSearch.value, scroll: window.scrollY });
+  movieSearch.value = "";
+  renderMovies();
+  shelfHeader.querySelector("button").focus({preventScroll:true});
+  window.scrollTo(0,0);
 }
 
-function createCollectionCard(name, movies) {
-  const card = document.createElement("button");
-  const representative = movies[0] || {};
-  const poster = escapeHtml(assetPath(representative.poster));
-  const safeName = escapeHtml(name);
+function leaveShelf() {
+  const previous = shelfPath.pop();
+  movieSearch.value = previous.query;
+  renderMovies();
+  const cards = [...movieCollectionGrid.querySelectorAll("button")];
+  cards.find(card => card.dataset.shelf === previous.group.name)?.focus({preventScroll:true});
+  window.scrollTo(0,previous.scroll);
+}
 
-  card.className = "collection-card";
-  card.type = "button";
-  card.innerHTML = `
-    ${poster ? `<img class="collection-card-image" src="${poster}" alt="" loading="lazy">` : ""}
-    <span class="collection-card-overlay" aria-hidden="true"></span>
-    <span class="collection-card-copy">
-      <strong class="collection-card-title">${safeName}</strong>
-      <span class="collection-card-count">
-        ${movies.length} ${movies.length === 1 ? "Movie" : "Movies"}
-      </span>
-    </span>`;
+function appendShelves(title, groups) {
+  if (!groups.length) return;
+  const section = document.createElement("section");
+  section.className = "shelf-section";
+  section.innerHTML = `<h2>${escapeHtml(title)} <small>${groups.length}</small></h2><div class="shelf-cards"></div>`;
+  for (const group of groups) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "feature shelf-card";
+    button.dataset.shelf = group.name;
+    const count = group.movies.length;
+    const children = group.children?.length;
+    button.innerHTML = `
+      <span class="wall-art" aria-hidden="true"></span>
+      <span class="wall-copy">
+        <strong>${escapeHtml(group.name)} <span aria-hidden="true">→</span></strong>
+        <small>${count} ${count === 1 ? "title" : "titles"}${children ? " · "+children+" series" : ""}</small>
+      </span>`;
+    fillArt(button.querySelector(".wall-art"),group.art || group.movies);
+    button.onclick = () => enterShelf(group);
+    section.lastElementChild.append(button);
+  }
+  movieCollectionGrid.append(section);
+}
 
-  card.addEventListener("click", () => {
-    movieViewMode = "all";
-    movieCollectionFilter.value = name;
-    setMovieViewMode("all");
-  });
-
-  return card;
+function renderShelves() {
+  const active = shelfPath.at(-1)?.group;
+  const query = normalizeText(movieSearch.value);
+  const matches = movie => movieSearchText(movie).includes(query);
+  const visible = group => !query || normalizeText(group.name).includes(query) ||
+    group.children?.some(child => normalizeText(child.name).includes(query)) || group.movies.some(matches);
+  movieCollectionGrid.replaceChildren();
+  byId("movieResults").hidden = true;
+  movieSearch.placeholder = active ? "Search this collection" : "Search collections or titles";
+  if (!active) {
+    appendShelves("Curated collections",curated.filter(visible));
+    appendShelves("Franchises",franchises.filter(visible));
+    collectionEmptyState.hidden = !!movieCollectionGrid.childElementCount;
+    return;
+  }
+  shelfHeader.innerHTML = `<button type="button">← ${escapeHtml(shelfPath.at(-2)?.group.name || "Collections")}</button>
+    <h2>${escapeHtml(active.name)}</h2>`;
+  shelfHeader.querySelector("button").onclick = leaveShelf;
+  if (!query && active.children?.length) appendShelves("Browse by series",active.children);
+  const movies = active.movies.filter(matches).sort((a,b) => (parseInt(a.year)||9999)-(parseInt(b.year)||9999) || compareTitles(a,b));
+  const label = document.createElement("div");
+  label.className = "shelf-label";
+  label.textContent = (query ? "Results" : "All titles")+" · "+movies.length;
+  movieCollectionGrid.append(label);
+  movieGrid.hidden = false;
+  movieGrid.replaceChildren(...movies.map(createMovieCard));
+  emptyState.hidden = !!movies.length;
 }
 
 function renderMovies() {
@@ -523,16 +555,9 @@ function renderMovies() {
   emptyState.hidden = true;
   collectionEmptyState.hidden = true;
 
-  if (showingCollections) {
-    const groups = collectionGroups();
-    byId("movieResults").textContent = groups.length+" collections";
-    movieCollectionGrid.innerHTML = "";
-    groups.forEach(([name, movies]) => {
-      movieCollectionGrid.appendChild(createCollectionCard(name, movies));
-    });
-    collectionEmptyState.hidden = groups.length !== 0;
-    return;
-  }
+  shelfHeader.hidden = !showingCollections || !shelfPath.length;
+  byId("movieResults").hidden = showingCollections;
+  if (showingCollections) return renderShelves();
 
   const movies = getFilteredMovies();
   byId("movieResults").textContent = movies.length+" movies";
@@ -542,6 +567,14 @@ function renderMovies() {
 }
 
 function setMovieViewMode(mode) {
+  if (movieViewMode !== mode) {
+    const previousQuery = shelfPath[0]?.query ?? movieSearch.value;
+    movieSearch.value = libraryQuery;
+    libraryQuery = previousQuery;
+  } else if (shelfPath.length) {
+    movieSearch.value = shelfPath[0].query;
+  }
+  shelfPath.length = 0;
   movieViewMode = mode;
   const allActive = mode === "all";
 
@@ -1130,6 +1163,7 @@ async function showMovieGuide(movie) {
 }
 
 function showMovieDetail(movie) {
+  const previousScroll = window.scrollY;
   const format = getMovieFormat(movie), title = escapeHtml(movie.title || "Untitled");
   const poster = escapeHtml(assetPath(movie.poster));
   movieDetail.innerHTML = `
@@ -1145,7 +1179,10 @@ function showMovieDetail(movie) {
         </div>
       </div></article>`;
   byId("movieGuideButton").addEventListener("click", () => showMovieGuide(movie));
-  bindDetailBack("detailBackButton", showMovieLibrary);
+  bindDetailBack("detailBackButton", () => {
+    showMovieLibrary();
+    window.scrollTo(0, previousScroll);
+  });
   showView(movieDetailView, "movies");
 }
 

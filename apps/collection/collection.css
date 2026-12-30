@@ -1143,71 +1143,26 @@ button {
   grid-template-columns: 1fr;
 }
 
-.movie-collection-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-  gap: 1rem;
-  padding-top: 0.35rem;
-}
-
-.movie-collection-grid[hidden],
-.movie-grid[hidden] {
-  display: none;
-}
-
-.collection-card {
-  position: relative;
-  min-height: 15rem;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 0.9rem;
-  background: var(--panel-bg);
-  color: var(--text-main);
-  cursor: pointer;
-  text-align: left;
-}
-
-.collection-card-image {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.collection-card-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.96) 0%,
-    rgba(0, 0, 0, 0.68) 45%,
-    rgba(0, 0, 0, 0.12) 80%
-  );
-}
-
-.collection-card-copy {
-  position: absolute;
-  inset: auto 0 0;
-  z-index: 1;
-  display: grid;
-  gap: 0.3rem;
-  padding: 1rem;
-}
-
-.collection-card-title {
-  font-size: 1rem;
-}
-
-.collection-card-count {
-  color: var(--text-muted);
-  font-size: 0.86rem;
-}
-
-.collection-card:hover,
-.collection-card:focus-visible {
-  border-color: rgba(212, 154, 98, 0.65);
-}
+.movie-collection-grid[hidden], .movie-grid[hidden] { display:none }
+.collection-mode .play-hub {display:none}
+.collection-mode .game-browse {margin-top:1rem}
+.shelf-header {margin-top:1rem}
+.shelf-header button {background:none;border:0;padding:0;min-height:44px;color:#efb378;cursor:pointer}
+.shelf-header h2,.shelf-section h2 {font:600 clamp(1.42rem,3vw,2rem)/1.15 Georgia,serif;color:#fff3de;margin:.6rem 0 .8rem}
+.shelf-header h2 {font-size:clamp(1.65rem,4vw,2.5rem);margin:.1rem 0 .35rem}
+.shelf-section h2 small {font:600 .84rem system-ui;color:#efb378;margin-left:.35rem}
+.shelf-section {margin:0 0 1.5rem}
+.shelf-cards {display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))}
+.shelf-cards .shelf-card {border:1px solid #593c25;border-radius:1rem;min-height:7.2rem;padding:1rem}
+.shelf-cards .shelf-card:before {background:linear-gradient(90deg,#29190f,#24160efa 38%,#21140cce 52%,transparent 82%)}
+.shelf-card .wall-copy {max-width:63%;overflow-wrap:anywhere}
+.shelf-card .wall-copy strong {font-size:clamp(1.2rem,2vw,1.55rem);text-wrap:balance}
+.shelf-card .wall-art {width:61%}
+.shelf-card .wall-art img:nth-child(n+4) {display:none}
+.shelf-card .wall-art img:only-child {object-position:center 30%}
+.shelf-card .wall-art img:nth-last-child(2):first-child {margin-left:10%}
+.shelf-card .wall-copy small {font-size:.82rem}
+#movieCollectionGrid .shelf-label {margin:1rem 0 .6rem}
 
 .collection-mode .filter-options,
 .collection-mode .mobile-filter-actions {
@@ -1228,14 +1183,7 @@ button {
     grid-template-columns: 1fr;
   }
 
-  .movie-collection-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
 
-  .collection-card {
-    min-height: 13rem;
-  }
 }
 
 
@@ -3054,6 +3002,7 @@ dialog.cover-wall {
 #movieLibraryView.collection-mode :is(#movieFilterOptions,#movieFiltersToggle) {display:none}
 #movieLibraryView.collection-mode .filter-panel {grid-template-columns:1fr}
 .shelf-label {display:flex;align-items:center;gap:.9rem;color:#dcaf82;font-size:.7rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;margin:.65rem 0}
+.shelf-label[hidden] {display:none}
 .shelf-label:after {content:"";flex:1;height:1px;background:#48311f}
 :is(.game-card,.movie-card,.detail-card,.playlist-detail-card) {background-color:#18120e;border-color:#4a3323}
 :is(.game-card,.movie-card) {align-content:start;border-radius:.85rem;box-shadow:none}
