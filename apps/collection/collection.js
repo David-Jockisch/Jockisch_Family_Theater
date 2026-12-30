@@ -64,7 +64,7 @@ const movieFilterOptions = byId("movieFilterOptions");
 const gameFilterOptions = byId("gameFilterOptions");
 
 let movieViewMode = "all";
-let gameViewMode = "all";
+let gameViewMode = "platform";
 let wishlistViewMode = "movies";
 
 const platformOrder = [
@@ -79,7 +79,7 @@ const platformNames = {
   ps2: "PlayStation 2", ps1: "PlayStation", psvr: "PlayStation VR",
   psvita: "PlayStation Vita", psp: "PlayStation Portable",
   seriesx: "Xbox Series X|S", xboxone: "Xbox One", xbox360: "Xbox 360",
-  xbox: "Original Xbox", switch: "Nintendo Switch", wii: "Nintendo Wii",
+  xbox: "Original Xbox", switch: "Nintendo Switch", wii: "Nintendo Wii", wiiu: "Wii U",
   gamecube: "Nintendo GameCube", "3ds": "Nintendo 3DS", ds: "Nintendo DS",
   n64: "Nintendo 64", snes: "Super Nintendo", nes: "Nintendo Entertainment System",
   gba: "Game Boy Advance", gbc: "Game Boy Color", gameboy: "Game Boy",
@@ -737,9 +737,45 @@ function sortPlatforms(platforms) {
 function renderAllGames(games) {
   const grid = document.createElement("div");
   grid.className = "game-grid all-games-grid";
+  if (gamePlatformFilter.value) {
+    grid.classList.add("filtered-platform");
+    brandPlatform(grid, gamePlatformFilter.value);
+  }
   games.forEach(game => grid.appendChild(createGameCard(game)));
   gameGroups.appendChild(grid);
 }
+
+// Each row follows one 3×3 hardware sheet, left to right.
+const hardwareSheets = [
+  ["ps5","ps4","ps3","ps2","ps1","psvr","psvita","psp","PC"],
+  ["seriesx","xboxone","xbox360","xbox","switch","wii","gamecube","3ds","ds"],
+  ["n64","snes","nes","gba","gbc","gameboy","genesis","intellivision","wiiu"]
+];
+const hardwareColors = {
+  switch:"#f3263b", wii:"#48bbeb", wiiu:"#0eaeca", gamecube:"#8365ef",
+  n64:"#eeb622", snes:"#9471eb", nes:"#e74436", gba:"#755def",
+  gbc:"#18bfa9", gameboy:"#a5be58", genesis:"#2675eb", intellivision:"#cb8744",
+  "3ds":"#ed3547", ds:"#8ea5b5", PC:"#94a9c5"
+};
+const marks = {
+  sony: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M8.985 2.596v17.548l3.915 1.261V6.688c0-.69.304-1.151.794-.991.636.181.76.813.76 1.505v5.877c2.441 1.193 4.362-.002 4.362-3.153 0-3.237-1.126-4.674-4.438-5.81-1.307-.448-3.731-1.186-5.393-1.52ZM7.81 12.8l-5.46 1.96c-2.9 1.05-3.2 2.52-.85 3.28 1.88.61 4.05.79 6.31.41v-1.7l-2.04.72c-1.33.47-2.36-.08-1.04-.56l3.08-1.1Zm6.21 2.25c3.15-1.1 6.04-.98 8.37-.19 2.51.84 1.89 2.09-.76 3.08l-7.61 2.73v-1.99l5.68-2.02c1.35-.49.28-1.04-1.07-.56l-4.61 1.63Z"/></svg>',
+  xbox: '<svg viewBox="0 0 100 100" fill="currentColor"><path d="M21 14A46 46 0 0 1 79 14Q70 9 50 21Q30 9 21 14M16 19Q20 15 40 31Q10 64 16 81A46 46 0 0 1 16 19M84 19Q80 15 60 31Q90 64 84 81A46 46 0 0 0 84 19M20 85Q13 76 50 42Q87 76 80 85A46 46 0 0 1 20 85"/></svg>',
+  switch: '<svg viewBox="0 0 100 100" fill="currentColor"><path fill-rule="evenodd" d="M46 4H33A29 29 0 0 0 4 33V67A29 29 0 0 0 33 96H46ZM38 12H33A21 21 0 0 0 12 33V67A21 21 0 0 0 33 88H38ZM54 4H67A29 29 0 0 1 96 33V67A29 29 0 0 1 67 96H54ZM66 57a9 9 0 1 0 18 0a9 9 0 1 0-18 0"/><circle cx="25" cy="31" r="8"/></svg>'
+};
+function brandPlatform(element, key) {
+  const sheet = hardwareSheets.findIndex(keys => keys.includes(key));
+  const slot = sheet < 0 ? -1 : hardwareSheets[sheet].indexOf(key);
+  const sony = sheet === 0 && slot < 8;
+  const xbox = sheet === 1 && slot < 4;
+  const color = sony ? (slot >= 6 ? "#2350c7" : "#1265ed") : xbox ? "#159537" : hardwareColors[key] || "#8195ad";
+  element.style.setProperty("--brand", color);
+  if (sheet < 0) return "";
+  element.style.setProperty("--hardware", "url('./hardware-" + sheet + ".webp')");
+  element.style.setProperty("--position", (slot % 3 * 50) + "% " + (Math.floor(slot / 3) * 50) + "%");
+  return sony ? marks.sony : xbox ? marks.xbox : key === "switch" ? marks.switch :
+    ({PC:"PC", genesis:"SEGA", intellivision:"INTV", wii:"Wii", wiiu:"Wii U", n64:"N64", gamecube:"GC"})[key] || "Nintendo";
+}
+const expandedPlatforms = new Set();
 
 function renderPlatformGames(games) {
   const grouped = games.reduce((map, game) => {
@@ -751,26 +787,32 @@ function renderPlatformGames(games) {
   sortPlatforms(Object.keys(grouped)).forEach(platform => {
     const platformGames = grouped[platform].slice().sort(compareTitles);
     const section = document.createElement("section");
-    section.className = "game-platform-section collapsed";
+    section.className = "game-platform-section";
+    const mark = brandPlatform(section, platform);
     section.innerHTML = `
-      <button class="game-platform-heading" type="button" aria-expanded="false">
-        <span class="platform-heading-title">
-          <span class="collapse-chevron" aria-hidden="true">▶</span>
-          <span>${escapeHtml(platformNames[platform] || platform)}</span>
+      <button class="game-platform-heading" type="button">
+        <span class="platform-mark" aria-hidden="true">${mark}</span>
+        <span class="platform-copy">
+          <strong>${escapeHtml(platformNames[platform] || platform)}</strong>
+          <small>${platformGames.length} ${platformGames.length === 1 ? "Game" : "Games"} <i aria-hidden="true"></i></small>
         </span>
-        <span>${platformGames.length} ${platformGames.length === 1 ? "Game" : "Games"}</span>
       </button>
       <div class="game-grid platform-game-grid" hidden></div>`;
 
     const heading = section.querySelector(".game-platform-heading");
     const grid = section.querySelector(".platform-game-grid");
-    platformGames.forEach(game => grid.appendChild(createGameCard(game)));
+    function setExpanded(open) {
+      if (open && !grid.childElementCount) {
+        platformGames.forEach(game => grid.appendChild(createGameCard(game)));
+      }
+      heading.setAttribute("aria-expanded", String(open));
+      grid.hidden = !open;
+    }
+    setExpanded(expandedPlatforms.has(platform) || !!gamePlatformFilter.value || !!gameSearch.value.trim());
     heading.addEventListener("click", () => {
-      const expanded = heading.getAttribute("aria-expanded") === "true";
-      heading.setAttribute("aria-expanded", String(!expanded));
-      section.classList.toggle("collapsed", expanded);
-      grid.hidden = expanded;
-      section.querySelector(".collapse-chevron").textContent = expanded ? "▶" : "▼";
+      if (grid.hidden) expandedPlatforms.add(platform);
+      else expandedPlatforms.delete(platform);
+      setExpanded(grid.hidden);
     });
     gameGroups.appendChild(section);
   });
@@ -1195,6 +1237,7 @@ function showGameDetail(game, versions = game.versions, selected = 0) {
   const poster = escapeHtml(assetPath(game.poster || game.background || game.cover));
   const platformName = platformNames[game.platform] || game.platform || "Other";
   const ownership = Array.isArray(game.ownership) ? game.ownership.join(", ") : game.ownership;
+  brandPlatform(gameDetail, game.platform);
   gameDetail.innerHTML = `
     <article class="detail-card" style="--detail-bg: url('${poster}')"><div class="detail-backdrop"></div>
       <div class="detail-content"><img class="detail-poster" src="${poster}" alt="${title}">
