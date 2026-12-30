@@ -704,7 +704,7 @@ function showWishlistDetail(item) {
   showView(wishlistDetailView, "wishlist");
 }
 
-function createGameCard(game) {
+function createGameCard(game, showPlatform = true) {
   const card = document.createElement("button");
   const platformName = platformNames[game.platform] || game.platform || "Other";
   const title = escapeHtml(game.title || "Untitled");
@@ -714,7 +714,7 @@ function createGameCard(game) {
   card.innerHTML = `
     <div class="game-poster-shell">
       <img src="${poster}" alt="${title}" loading="lazy">
-      <span class="platform-badge">${escapeHtml(platformName)}</span>
+      ${showPlatform ? `<span class="platform-badge">${escapeHtml(platformName)}</span>` : ""}
     </div>
     <div class="game-card-copy">
       <h3 class="game-card-title">${title}</h3>
@@ -734,14 +734,26 @@ function sortPlatforms(platforms) {
   });
 }
 
+function platformLabel(platform, count) {
+  const name = escapeHtml(platformNames[platform] || platform);
+  const total = count.toLocaleString("en-US") + (count === 1 ? " Game" : " Games");
+  return { name, total, bar: `<strong>${name}</strong><small>${total}</small>` };
+}
+
 function renderAllGames(games) {
   const grid = document.createElement("div");
   grid.className = "game-grid all-games-grid";
   if (gamePlatformFilter.value) {
     grid.classList.add("filtered-platform");
     brandPlatform(grid, gamePlatformFilter.value);
+    if (games.length) {
+      const bar = document.createElement("div");
+      bar.className = "platform-bar";
+      bar.innerHTML = platformLabel(gamePlatformFilter.value, games.length).bar;
+      grid.appendChild(bar);
+    }
   }
-  games.forEach(game => grid.appendChild(createGameCard(game)));
+  games.forEach(game => grid.appendChild(createGameCard(game, !gamePlatformFilter.value)));
   gameGroups.appendChild(grid);
 }
 
@@ -789,21 +801,23 @@ function renderPlatformGames(games) {
     const section = document.createElement("section");
     section.className = "game-platform-section";
     const mark = brandPlatform(section, platform);
+    const label = platformLabel(platform, platformGames.length);
     section.innerHTML = `
       <button class="game-platform-heading" type="button">
         <span class="platform-mark" aria-hidden="true">${mark}</span>
         <span class="platform-copy">
-          <strong>${escapeHtml(platformNames[platform] || platform)}</strong>
-          <small>${platformGames.length} ${platformGames.length === 1 ? "Game" : "Games"} <i aria-hidden="true"></i></small>
+          <strong>${label.name}</strong>
+          <small>${label.total} <i aria-hidden="true"></i></small>
         </span>
       </button>
+      <div class="platform-bar" aria-hidden="true">${label.bar}</div>
       <div class="game-grid platform-game-grid" hidden></div>`;
 
     const heading = section.querySelector(".game-platform-heading");
     const grid = section.querySelector(".platform-game-grid");
     function setExpanded(open) {
       if (open && !grid.childElementCount) {
-        platformGames.forEach(game => grid.appendChild(createGameCard(game)));
+        platformGames.forEach(game => grid.appendChild(createGameCard(game, false)));
       }
       heading.setAttribute("aria-expanded", String(open));
       grid.hidden = !open;
