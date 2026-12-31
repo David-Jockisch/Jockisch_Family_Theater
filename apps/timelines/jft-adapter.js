@@ -7,8 +7,8 @@ function loadClassicMovieLibrary(){
     if(typeof movieLibrary!=='undefined' && Array.isArray(movieLibrary)){resolve(movieLibrary);return;}
     const script=document.createElement('script');
     script.src=new URL('../../library/movies/movie-library.js',location.href).href;
-    script.onload=()=>resolve(typeof movieLibrary!=='undefined'&&Array.isArray(movieLibrary)?movieLibrary:[]);
-    script.onerror=()=>resolve([]);
+    script.onload=()=>resolve(typeof movieLibrary!=='undefined'&&Array.isArray(movieLibrary)?movieLibrary:null);
+    script.onerror=()=>resolve(null);
     document.head.append(script);
   });
 }
@@ -20,5 +20,5 @@ window.loadJFTLibrary = async function(){
   ]);
   const movies=results[0].status==='fulfilled'?results[0].value:undefined;
   const games=results[1].status==='fulfilled'?results[1].value.default:undefined;
-  window.JFTLibrary={available:Array.isArray(movies)||Array.isArray(games),movies:Array.isArray(movies)?movies:[],games:Array.isArray(games)?games:[]};
+  window.JFTLibrary={moviesAvailable:Array.isArray(movies),gamesAvailable:Array.isArray(games),available:Array.isArray(movies)||Array.isArray(games),movies:Array.isArray(movies)?movies:[],games:Array.isArray(games)?games:[]};
 };

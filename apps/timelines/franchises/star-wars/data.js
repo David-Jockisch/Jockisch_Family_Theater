@@ -1,18 +1,12 @@
-/* Recovered franchise catalog; stable IDs retain version 1 progress. */
+/* Star Wars franchise content. Stable IDs are used by the archive links. */
 window.JFT_FRANCHISE = {
   "id": "star-wars",
   "name": "Star Wars",
-  "storageKey": "sw-viewing-log-v1",
   "anchor": "ep4",
   "anchorLabel": "Year zero",
   "anchorDescription": "BBY: before the Battle of Yavin · ABY: after the Battle of Yavin",
   "wiki": "https://starwars.fandom.com/wiki/Special:Search?query=",
   "wikiName": "Wookieepedia",
-  "defaultSource": "Disney+",
-  "defaultOwned": {
-    "ep4": "4K UHD",
-    "ep5": "4K UHD"
-  },
   "jumpLinks": [
     {
       "id": "old",
@@ -72,7 +66,7 @@ window.JFT_FRANCHISE = {
   "essentialNote": "A curated story route: original trilogy first, then prequels, key canon series and games, and sequels. Not a completeness checklist.",
   "coverPath": "art/",
   "hero": "art/hero.webp",
-  "timelineNote": "Main-story chronology is approximate; overlapping stories and anthologies are grouped by era. Distances are not to scale.",
+  "timelineNote": "Story dates are approximate. Anthologies, parallel stories and games covering several eras are not strict episode-by-episode sequences. Select Canon or Legends to browse a single continuity.",
   "eras": [
     {
       "id": "old",
@@ -120,7 +114,7 @@ window.JFT_FRANCHISE = {
       "id": "extra",
       "title": "Across the timeline",
       "range": "Multiple eras",
-      "desc": "Supplemental canon shorts"
+      "desc": "Anthologies, adaptations and stories spanning multiple eras"
     }
   ],
   "entries": [
@@ -1158,7 +1152,7 @@ window.JFT_FRANCHISE = {
       "year": "0 BBY / ABY",
       "release": "1977",
       "seasons": null,
-      "lore": "The starting reference for this tracker. A farm boy, two droids, a princess and a smuggler become entangled in the rebellion against the Empire.",
+      "lore": "A farm boy, two droids, a princess and a smuggler become entangled in the rebellion against the Empire.",
       "topics": [
         "Battle of Yavin",
         "Tatooine",
@@ -2499,10 +2493,573 @@ window.JFT_FRANCHISE = {
       "era": "extra"
     }
   ],
-  "footerHtml": "<b>About the timeline:</b> years refer to the main story and approximate spans; flashbacks and anthologies can overlap. Entries follow <a href=\"https://www.starwars.com/news/star-wars-movies-and-series-guide\" target=\"_blank\" rel=\"noopener\">Lucasfilm’s viewing guide</a>, with additional canon shorts. Episode checklists use season order; the official chronological order for The Clone Wars is linked in its entry. Disney+ is a suggested digital source, not a live availability check. Games cover principal console, PC, handheld and VR releases from 1995 to 2026, plus selected mobile games. Original release date and notable ports are shown; online availability can change. See <a href=\"https://www.starwars.com/games-apps\" target=\"_blank\" rel=\"noopener\">official games guide</a> and <a href=\"https://en.wikipedia.org/wiki/List_of_Star_Wars_video_games\" target=\"_blank\" rel=\"noopener\">game catalog</a>. Your viewing and playing data is saved in this browser; export it to back up or transfer. Lore links may contain spoilers. Fan-maintained, unofficial tracker. Cover artwork is credited to its respective rights holders: <a href=\"art/credits.json\" target=\"_blank\" rel=\"noopener\">film and TV artwork</a> · <a href=\"art/game-credits.json\" target=\"_blank\" rel=\"noopener\">game artwork</a>.",
+  "footerHtml": "<b>About the timeline:</b> years refer to the main story and approximate spans; flashbacks and anthologies can overlap. Entries follow <a href=\"https://www.starwars.com/news/star-wars-movies-and-series-guide\" target=\"_blank\" rel=\"noopener\">Lucasfilm’s viewing guide</a>, with additional canon shorts. Series episode totals are reference information; the official chronological order for The Clone Wars is linked in its entry. Games cover principal console, PC, handheld and VR releases from 1995 to 2026, plus selected mobile games. Original release date and notable ports are shown; online availability can change. See <a href=\"https://www.starwars.com/games-apps\" target=\"_blank\" rel=\"noopener\">official games guide</a> and <a href=\"https://en.wikipedia.org/wiki/List_of_Star_Wars_video_games\" target=\"_blank\" rel=\"noopener\">game catalog</a>. Lore links may contain spoilers. Fan-maintained, unofficial franchise guide. Cover artwork is credited to its respective rights holders: <a href=\"art/credits.json\" target=\"_blank\" rel=\"noopener\">film and TV artwork</a> · <a href=\"art/game-credits.json\" target=\"_blank\" rel=\"noopener\">game artwork</a>.",
   "anchorTitle": "A New Hope",
   "timelineAxis": [
     "BBY · Before A New Hope",
     "ABY · After A New Hope"
+  ],
+  "description": "From the ancient Old Republic to the rise of the First Order, discover the films, series and games that explore a galaxy far, far away.",
+  "continuities": [
+    {
+      "id": "Canon",
+      "title": "Canon",
+      "description": "The current shared story universe, including the Skywalker saga and connected series and games."
+    },
+    {
+      "id": "Legends",
+      "title": "Legends",
+      "description": "Earlier Expanded Universe stories and vintage productions, treated separately from current canon."
+    },
+    {
+      "id": "Adaptation",
+      "title": "Adaptations",
+      "description": "Retellings and gameplay interpretations of existing stories or settings, not additional canon chapters."
+    },
+    {
+      "id": "Non-canon",
+      "title": "Non-canon & standalone",
+      "description": "Parodies, crossover experiences and games without a single canonical story placement."
+    }
+  ],
+  "relationships": [
+    {
+      "from": "ep1",
+      "to": "ep2",
+      "type": "sequel",
+      "note": "Continues Anakin and Obi-Wan’s journey ten years after the Naboo crisis.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "ep2",
+      "to": "ep3",
+      "type": "sequel",
+      "note": "The prequel trilogy concludes at the end of the Clone Wars.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "ep3",
+      "to": "ep4",
+      "type": "sequel",
+      "note": "The original trilogy unfolds in the galaxy established by the prequels.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "ep4",
+      "to": "ep5",
+      "type": "sequel",
+      "note": "The next chapter of Luke and the Rebel Alliance’s story.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "ep5",
+      "to": "ep6",
+      "type": "sequel",
+      "note": "Concludes the original trilogy.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "ep6",
+      "to": "ep7",
+      "type": "sequel",
+      "note": "The sequel trilogy begins decades after the original trilogy.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "ep7",
+      "to": "ep8",
+      "type": "sequel",
+      "note": "Continues the sequel trilogy directly.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "ep8",
+      "to": "ep9",
+      "type": "sequel",
+      "note": "The final chapter of the Skywalker saga.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "ep2",
+      "to": "cwfilm",
+      "type": "tie-in",
+      "note": "Introduces Anakin and Ahsoka’s wartime partnership.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "cwfilm",
+      "to": "cw",
+      "type": "tie-in",
+      "note": "The film and series share the Clone Wars setting; some series episodes occur before the film.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "cw",
+      "to": "ep3",
+      "type": "overlap",
+      "note": "The final season overlaps the climax of the prequel trilogy.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "cw",
+      "to": "bad",
+      "type": "spin-off",
+      "note": "Follows Clone Force 99 after the events of the Clone Wars.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "cw",
+      "to": "talesj",
+      "type": "spin-off",
+      "note": "Anthology episodes expand Ahsoka’s and Dooku’s histories.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "cw",
+      "to": "talese",
+      "type": "spin-off",
+      "note": "Expands the story of Barriss Offee and other characters.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "cw",
+      "to": "talesu",
+      "type": "spin-off",
+      "note": "Explores Asajj Ventress and Cad Bane.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "cw",
+      "to": "maul",
+      "type": "spin-off",
+      "note": "Continues Maul’s story after the Clone Wars.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "ep3",
+      "to": "kenobi",
+      "type": "tie-in",
+      "note": "Explores Obi-Wan’s life in the early Empire.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "ep3",
+      "to": "g-fo",
+      "type": "tie-in",
+      "note": "Cal Kestis survives the fall of the Jedi and faces the Imperial Inquisitors."
+    },
+    {
+      "from": "g-fo",
+      "to": "g-survivor",
+      "type": "sequel",
+      "note": "Cal’s next adventure takes place five years later.",
+      "source": "https://help.ea.com/en/articles/star-wars/star-wars-jedi-survivor/recommended-spec/"
+    },
+    {
+      "from": "andor",
+      "to": "rebels",
+      "type": "overlap",
+      "note": "Parallel stories about the growing rebellion.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "andor",
+      "to": "rogue",
+      "type": "sequel",
+      "note": "Cassian’s series leads into the Rogue One mission.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "rebels",
+      "to": "rogue",
+      "type": "tie-in",
+      "note": "The emerging Rebel Alliance leads toward the events of Rogue One.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "rogue",
+      "to": "ep4",
+      "type": "sequel",
+      "note": "The mission sets up the opening of A New Hope.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "solo",
+      "to": "ep4",
+      "type": "tie-in",
+      "note": "An earlier adventure of Han Solo and Chewbacca.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "ep5",
+      "to": "g-outlaws",
+      "type": "tie-in",
+      "note": "Kay Vess’s story takes place between the fifth and sixth episodes."
+    },
+    {
+      "from": "ep6",
+      "to": "g-outlaws",
+      "type": "tie-in",
+      "note": "The game precedes Return of the Jedi."
+    },
+    {
+      "from": "ep6",
+      "to": "g-bf2017",
+      "type": "tie-in",
+      "note": "The campaign follows Imperial personnel in the aftermath of Endor."
+    },
+    {
+      "from": "ep6",
+      "to": "g-squadron",
+      "type": "tie-in",
+      "note": "Explores the galactic conflict around the transition to the New Republic."
+    },
+    {
+      "from": "ep6",
+      "to": "mando12",
+      "type": "tie-in",
+      "note": "The series explores the aftermath of Imperial rule.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "mando12",
+      "to": "boba",
+      "type": "spin-off",
+      "note": "The Book of Boba Fett bridges seasons two and three.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "boba",
+      "to": "mando3",
+      "type": "tie-in",
+      "note": "Continue with season three after the bridge series.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "mando12",
+      "to": "mando3",
+      "type": "sequel",
+      "note": "The next season continues the adventures of Din Djarin and Grogu.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "mando3",
+      "to": "mandofilm",
+      "type": "sequel",
+      "note": "The film features the continuing adventures of Din Djarin and Grogu.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "rebels",
+      "to": "ahsoka",
+      "type": "tie-in",
+      "note": "The characters and unresolved story threads of Rebels provide context.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "cw",
+      "to": "ahsoka",
+      "type": "spin-off",
+      "note": "Ahsoka’s earlier Clone Wars adventures establish her background.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "ep7",
+      "to": "resist",
+      "type": "overlap",
+      "note": "Resistance begins before and continues during the sequel-era events.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "ep8",
+      "to": "resist",
+      "type": "overlap",
+      "note": "The series also spans the events of The Last Jedi.",
+      "source": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "from": "ep4",
+      "to": "v-wookiee",
+      "type": "alternate",
+      "note": "Vintage animated short featuring familiar original-trilogy characters; not current canon."
+    },
+    {
+      "from": "v-caravan",
+      "to": "v-battle",
+      "type": "sequel",
+      "note": "The second Ewok film continues Cindel’s story."
+    },
+    {
+      "from": "v-ewoks",
+      "to": "v-caravan",
+      "type": "related",
+      "note": "Both explore the Ewoks in the vintage continuity."
+    },
+    {
+      "from": "ep6",
+      "to": "v-caravan",
+      "type": "alternate",
+      "note": "Vintage story on Endor, outside current canon."
+    },
+    {
+      "from": "cw",
+      "to": "v-clone",
+      "type": "alternate",
+      "note": "A separate animated interpretation of the Clone Wars."
+    },
+    {
+      "from": "g-kotor",
+      "to": "g-kotor2",
+      "type": "sequel",
+      "note": "Continues the Old Republic era in Legends."
+    },
+    {
+      "from": "g-kotor2",
+      "to": "g-swtor",
+      "type": "tie-in",
+      "note": "A later Old Republic setting, centuries after the earlier games."
+    },
+    {
+      "from": "g-tfu",
+      "to": "g-tfu2",
+      "type": "sequel",
+      "note": "Continues Starkiller’s Legends story."
+    },
+    {
+      "from": "g-darkforces",
+      "to": "g-dark2",
+      "type": "sequel",
+      "note": "The next Kyle Katarn adventure."
+    },
+    {
+      "from": "g-dark2",
+      "to": "g-mysteries",
+      "type": "expansion",
+      "note": "Expansion of Jedi Knight: Dark Forces II."
+    },
+    {
+      "from": "g-dark2",
+      "to": "g-outcast",
+      "type": "sequel",
+      "note": "Continues Kyle Katarn’s adventures."
+    },
+    {
+      "from": "g-outcast",
+      "to": "g-academy",
+      "type": "sequel",
+      "note": "A later Jedi Knight game centered on a new student."
+    },
+    {
+      "from": "g-roguesquad",
+      "to": "g-rogueleader",
+      "type": "sequel",
+      "note": "Second game in the Rogue Squadron series; revisits original-trilogy events."
+    },
+    {
+      "from": "g-rogueleader",
+      "to": "g-rebelstrike",
+      "type": "sequel",
+      "note": "Third Rogue Squadron game, covering overlapping events."
+    },
+    {
+      "from": "g-bfclassic",
+      "to": "g-bf2classic",
+      "type": "sequel",
+      "note": "Successor in the classic Battlefront series."
+    },
+    {
+      "from": "g-bfclassic",
+      "to": "g-classiccollection",
+      "type": "collection",
+      "note": "Included in the remastered collection."
+    },
+    {
+      "from": "g-bf2classic",
+      "to": "g-classiccollection",
+      "type": "collection",
+      "note": "Included in the remastered collection."
+    },
+    {
+      "from": "g-bf2015",
+      "to": "g-bf2017",
+      "type": "related",
+      "note": "Successive modern Battlefront games, not one continuous campaign."
+    },
+    {
+      "from": "g-angry",
+      "to": "g-ultra",
+      "type": "related",
+      "note": "Second Angry Birds crossover, inspired by prequel-era stories."
+    },
+    {
+      "from": "g-lego1",
+      "to": "g-legocomplete",
+      "type": "collection",
+      "note": "The Complete Saga combines the first two LEGO Star Wars games."
+    },
+    {
+      "from": "g-lego2",
+      "to": "g-legocomplete",
+      "type": "collection",
+      "note": "The original-trilogy LEGO game is included in The Complete Saga."
+    },
+    {
+      "from": "ep1",
+      "to": "g-phantom",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep1",
+      "to": "g-racer",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep1",
+      "to": "g-jpb",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep1",
+      "to": "g-obiwanad",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep2",
+      "to": "g-newdroid",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep3",
+      "to": "g-rots",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "cw",
+      "to": "g-duels",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep1",
+      "to": "g-lego1",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep2",
+      "to": "g-lego1",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep3",
+      "to": "g-lego1",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep4",
+      "to": "g-lego2",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep5",
+      "to": "g-lego2",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep6",
+      "to": "g-lego2",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep7",
+      "to": "g-legoforce",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "cw",
+      "to": "g-lego3",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep1",
+      "to": "g-legosky",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep2",
+      "to": "g-legosky",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep3",
+      "to": "g-legosky",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep4",
+      "to": "g-legosky",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep5",
+      "to": "g-legosky",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep6",
+      "to": "g-legosky",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep7",
+      "to": "g-legosky",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep8",
+      "to": "g-legosky",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    },
+    {
+      "from": "ep9",
+      "to": "g-legosky",
+      "type": "adaptation",
+      "note": "Gameplay interpretation or retelling of the source material; not an additional story chapter."
+    }
+  ],
+  "referenceLinks": [
+    {
+      "label": "Official movie and series guide",
+      "url": "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+    },
+    {
+      "label": "Official games catalog",
+      "url": "https://www.starwars.com/games-apps"
+    },
+    {
+      "label": "Jedi: Survivor publisher guide",
+      "url": "https://help.ea.com/en/articles/star-wars/star-wars-jedi-survivor/recommended-spec/"
+    }
   ]
 };

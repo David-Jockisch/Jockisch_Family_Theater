@@ -1,14 +1,13 @@
-# JFT Timelines — Star Wars
-Static app; no Node server, API, login, Firebase or database. Deploy the **contents of dist** to `apps/timelines/` in the JFT repository. The standalone Sites deployment uses the same files.
+# JFT Archives — Star Wars
 
-## Data and expansion
-- `franchises/registry.js`: list of franchise descriptors and dataset paths.
-- `franchises/star-wars/data.js`: franchise metadata, eras, original stable entry IDs, dates, releases, lore, media type, season counts, continuity, platform, essentials and artwork path.
-- `timeline-model.js`: reusable ordering, grouping and exact normalized title/year library matching.
-- `app.js`: shared timeline and list UI; `jft-adapter.js` reads JFT movie classic script and game ES modules only when hosted at `apps/timelines/`. It never writes to the libraries.
-- Add a dataset and registry descriptor for another franchise, give it its own storage key, era IDs, entry IDs, anchor, and essential sequence. Add its files to the SW cache list. Use its own cover path. Optional aliases must match the JFT title and first release year to avoid confusing remakes/sequels.
-- This version keeps the existing Star Wars localStorage key and v1 import/export format. Export on the old Site and import into JFT when moving between origins; browser storage does not cross domains.
-- Manual format/digital selections are independent of read-only JFT ownership badges. Digital services are suggested markers, not verified subscriptions or live availability. Some imported game editions have ambiguous or different release years and may require explicit aliases in the dataset.
-- Lore and its links are hidden by default. Disabling the filter restores the original lore and wiki search. The full catalog and era ordering remain curated rather than strict episode-level interleaving; anthology entries span eras.
-- Essential mode is a curated starter route, not a canon-completeness list. Release order uses first release year (ties preserve existing sequence).
-- All original artwork, credit manifests, metadata and entry IDs are preserved. No artwork was re-created.
+Read-only franchise companion. This build contains 111 preserved entries, original art and lore, curated media relationships, four browsing modes, a poster grid and horizontal rails, and individual linkable title pages. It does not track viewing, playing, notes, personal progress, or manually editable ownership. No server, Firebase, login or database is used. Old progress data is neither accessed nor deleted.
+
+## Integration and expansion
+- Serve the contents of `dist` at `apps/timelines/` in JFT. The folder name is retained for compatibility with the earlier feature branch.
+- `franchises/registry.js` lists available franchises, their hero artwork and dataset paths. Only Star Wars is registered. Add a descriptor and franchise dataset to extend the archive; use distinct entry IDs within each franchise.
+- `franchises/star-wars/data.js` holds the original catalog, continuity descriptors, eras, art paths, optional title aliases, related media and reference links. A relationship is `{from,to,type,note,source?}`. Relationship types include sequel, adaptation, spin-off, tie-in, overlap, alternate, expansion, collection and related. The engine shows inverse labels automatically; each pair is a curated connection, not an automatic assertion based on shared era.
+- `timeline-model.js` orders, groups and matches entries. Story chronology is approximate and follows curated catalog order; release order uses initial release year. Continuities separate canon, Legends, adaptations and non-canon titles. For another franchise, supply appropriate continuity IDs and order entries by story where applicable.
+- `app.js` renders the franchise landing, archive and title pages. Deep links use `?franchise=star-wars#title/g-fo`. A title without explicit links shows a same-era browse section, not invented prerequisites.
+- `jft-adapter.js` reads the classic movie library and game ES modules at their existing relative paths. Ownership is matched by normalized title/aliases and original release year; a remaster or alternate title may require a dataset alias. It does not modify the library. Standalone Sites has no local JFT library access; it displays an explanatory notice.
+- Add new franchise scripts and art files to the service worker cache list in `sw.js`. Update the cache version when publishing.
+- External reference links can contain spoilers; game platform and release metadata is preserved rather than exhaustively re-researched.

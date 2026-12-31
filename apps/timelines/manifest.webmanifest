@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "JFT Timelines",
-  "short_name": "JFT Timelines",
-  "description": "Jockisch Family Theater franchise viewing and playing guide.",
+  "name": "JFT Archives",
+  "short_name": "JFT Archives",
+  "description": "Jockisch Family Theater franchise companion guide.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
