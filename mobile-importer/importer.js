@@ -397,7 +397,10 @@ function gitChangeLine(line) {
   return `<div class="git-file ${cls}"><span>${escapeHtml(label)}</span><code>${escapeHtml(file)}</code></div>`;
 }
 
+let gitReviewTree = null;
+
 async function renderGitConsole() {
+  gitReviewTree = null;
   pageTitle.textContent = 'Save & Push';
   backButton.classList.remove('hidden');
   app.innerHTML = `
@@ -416,22 +419,35 @@ async function renderGitConsole() {
 
   try {
     const status = await api(`${GIT_API}/status`);
-    appendTerminal(gitOutput(`Project:  JFT repository\nBranch:   ${status.branch}\nStatus:   ${status.clean ? 'Clean - ready' : `${status.changeCount} pending change(s)`}`, status.clean ? 'success-text' : 'notice-text'));
+    appendTerminal(gitOutput(`Project:  JFT repository\nBranch:   ${status.branch}\nStatus:   ${status.clean ? 'No pending catalog changes' : `${status.changeCount} pending catalog change(s)`}`, status.clean ? 'success-text' : 'notice-text'));
 
     const controls = document.getElementById('gitControls');
-    if (status.clean) {
-      appendTerminal(gitOutput('[SUCCESS] The project is clean. There are no uncommitted changes.', 'success-text'));
-      controls.innerHTML = `<button class="secondary-button" id="gitRefresh" style="width:100%">Refresh Status</button>`;
+    if (status.excludedCount) appendTerminal(gitOutput(`[LOCAL ONLY] ${status.excludedCount} unrelated change(s) will not be published.`, 'notice-text'));
+    if (status.blockedStaged) {
+      appendTerminal(gitOutput('[NOTICE] Other files are already staged. Review or unstage them in desktop Git without deleting them before publishing.', 'notice-text'));
+      controls.innerHTML = '<button class="secondary-button" id="gitRefresh" style="width:100%">Refresh Status</button>';
       document.getElementById('gitRefresh').addEventListener('click', renderGitConsole);
       return;
     }
+    if (status.clean) {
+      if (status.ahead > 0) {
+        appendTerminal(gitOutput('Local commits are waiting for review and push.', 'notice-text'));
+        controls.innerHTML = '<button class="primary-button" id="gitPush" style="width:100%">Retry Push</button>';
+        document.getElementById('gitPush').addEventListener('click', pushGitChanges);
+      } else {
+        appendTerminal(gitOutput('[SUCCESS] No catalog changes to publish.', 'success-text'));
+        controls.innerHTML = '<button class="secondary-button" id="gitRefresh" style="width:100%">Refresh Status</button>';
+        document.getElementById('gitRefresh').addEventListener('click', renderGitConsole);
+      }
+      return;
+    }
 
-    appendTerminal(gitOutput('\nCurrent project changes:', 'notice-text'));
+    appendTerminal(gitOutput('\nCatalog changes eligible for publishing:', 'notice-text'));
     appendTerminal(`<div class="git-files">${status.changes.map(gitChangeLine).join('')}</div>`);
     controls.innerHTML = `
-      <p class="git-question">Stage all listed changes?</p>
-      <p class="git-help">Matches the Developer Console flow: <code>git add -A</code>.</p>
-      <button id="gitStage" class="primary-button" style="width:100%">Stage All Changes</button>`;
+      <p class="git-question">Stage these catalog changes?</p>
+      <p class="git-help">Only library, wishlist and poster files are included. Theater state and backups stay on this computer.</p>
+      <button id="gitStage" class="primary-button" style="width:100%">Stage Catalog Changes</button>`;
     document.getElementById('gitStage').addEventListener('click', stageGitChanges);
   } catch (error) {
     appendTerminal(gitOutput(`[ERROR] ${error.message}`, 'error-text'));
@@ -443,12 +459,13 @@ async function renderGitConsole() {
 async function stageGitChanges() {
   const controls = document.getElementById('gitControls');
   controls.innerHTML = '<div class="loader"></div>';
-  appendTerminal(gitPrompt('git add -A'));
-  appendTerminal(gitOutput('Staging project changes...'));
+  appendTerminal(gitPrompt('Stage catalog files only'));
+  appendTerminal(gitOutput('Staging catalog changes...'));
 
   try {
     const result = await api(`${GIT_API}/stage`, { method: 'POST', body: '{}' });
-    appendTerminal(gitOutput('\nFiles staged for commit:', 'notice-text'));
+    gitReviewTree = result.reviewTree;
+    appendTerminal(gitOutput('\nCatalog files staged for commit:', 'notice-text'));
     appendTerminal(`<div class="git-files">${result.staged.map(line => {
       const parts = line.split(/\t+/);
       return gitChangeLine(`${parts[0].padEnd(2)} ${parts.slice(1).join(' → ')}`);
@@ -481,10 +498,10 @@ async function commitGitChanges() {
   appendTerminal(gitOutput('Creating commit...'));
 
   try {
-    const result = await api(`${GIT_API}/commit`, { method: 'POST', body: JSON.stringify({ message }) });
+    const result = await api(`${GIT_API}/commit`, { method: 'POST', body: JSON.stringify({ message, reviewTree: gitReviewTree }) });
     appendTerminal(gitOutput(result.output.stdout || result.output.stderr || 'Commit created.', 'success-text'));
     controls.innerHTML = `
-      <p class="git-question">Push the current branch to GitHub?</p>
+      <p class="git-question">Publish the reviewed catalog commits to GitHub?</p>
       <button id="gitPush" class="primary-button" style="width:100%">Push to GitHub</button>`;
     document.getElementById('gitPush').addEventListener('click', pushGitChanges);
   } catch (error) {
@@ -507,7 +524,7 @@ async function pushGitChanges() {
     appendTerminal(`
       <div class="terminal-success-box">
         <strong>GITHUB UPDATE COMPLETE</strong>
-        <span>Changes were committed and pushed successfully.</span>
+        <span>Catalog changes were committed and pushed successfully.</span>
         <small>GitHub Pages should begin rebuilding automatically.</small>
       </div>`);
     controls.innerHTML = `
@@ -531,6 +548,11 @@ async function updateGitBadge() {
     if (!status.clean) {
       badge.textContent = status.changeCount;
       badge.classList.remove('hidden');
+    } else if (status.ahead > 0) {
+      badge.textContent = status.ahead;
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
     }
   } catch {}
 }

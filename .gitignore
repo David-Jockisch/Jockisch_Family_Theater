@@ -4,3 +4,7 @@ node_modules/
 .env
 .env.*
 !.env.example
+
+# Local runtime and automatic importer backups (do not publish)
+/backups/
+/server/data/playback-history.json
