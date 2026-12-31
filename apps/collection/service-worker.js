@@ -1,4 +1,4 @@
-const CACHE_VERSION = "jft-collection-v25";
+const CACHE_VERSION = "jft-collection-v26";
 const APP_SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const IMAGE_CACHE = "jft-collection-v11-images";
 
@@ -54,7 +54,7 @@ self.addEventListener("message", event => {
     event.waitUntil(
       caches
         .keys()
-        .then(keys => Promise.all(keys.map(key => caches.delete(key))))
+        .then(keys => Promise.all(keys.filter(key => key.startsWith("jft-collection-")).map(key => caches.delete(key))))
     );
   }
 });

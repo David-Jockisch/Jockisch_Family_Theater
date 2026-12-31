@@ -2767,7 +2767,25 @@ renderMovies();
 renderGames();
 renderPlaylists();
 renderWishlist();
-showHome();
+function openHomeLink() {
+  const params = new URLSearchParams(location.search);
+  const view = params.get("view"), id = params.get("id");
+  if (view === "movies" || view === "4k") {
+    if (view === "4k") {
+      movieFormatFilter.value = "4K";
+      setMovieViewMode("all");
+    }
+    showMovieLibrary();
+    const movie = getCollectionMovies().find(x => x.id === id);
+    if (movie) showMovieDetail(movie);
+  } else if (view === "games") {
+    showGameLibrary();
+    const game = getCollectionGames().find(x => x.id === id && x.platform === params.get("platform"));
+    if (game) showGameDetail(game);
+  } else if (view === "wishlist") showWishlistLibrary();
+  else showHome();
+}
+openHomeLink();
 
 
 // PWA update handling.

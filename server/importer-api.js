@@ -186,6 +186,7 @@ function formatOwnedMovieObject(movie) {
     `    id: ${JSON.stringify(movie.id)},`
   ];
 
+  if (movie.addedAt) lines.push(`    addedAt: ${JSON.stringify(movie.addedAt)},`);
   if (movie.tmdbId !== undefined && movie.tmdbId !== null && movie.tmdbId !== '') {
     lines.push(`    tmdbId: ${JSON.stringify(Number(movie.tmdbId))},`);
   }
@@ -586,6 +587,9 @@ function registerImporterRoutes(app, options = {}) {
   }
 
   function writeMovie(movie, existingId = '') {
+    movie.addedAt = existingId
+      ? loadMovies().find(entry => entry.id === existingId)?.addedAt
+      : new Date().toISOString();
     const source = fs.readFileSync(movieLibraryFile, 'utf8');
     const updated = existingId ? replaceFlatObjectById(source, existingId, formatOwnedMovieObject(movie)) : addOwnedMovieToSource(source, movie);
     const backup = backupFile(movieLibraryFile, movieBackupDir, 'movie-library');
@@ -594,6 +598,7 @@ function registerImporterRoutes(app, options = {}) {
   }
 
   function writeGame(platform, object) {
+    object.addedAt = new Date().toISOString();
     const file = path.join(gameDirectory, `${platform.value}.js`);
     ensureFile(file, 'Game library');
     const source = fs.readFileSync(file, 'utf8');

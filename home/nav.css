@@ -1,0 +1,8 @@
+body:has(#jft-nav){padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+#jft-nav{position:fixed;z-index:65;inset:auto 0 0;display:flex;justify-content:center;border-top:1px solid #ffffff21;background:#151312f5;backdrop-filter:blur(22px);padding:7px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 30px #0004}
+#jft-nav a{display:grid;justify-items:center;align-content:center;gap:5px;width:min(19.7%,125px);height:49px;font:550 11px/1.1 system-ui;color:#beb6ae;text-decoration:none;letter-spacing:0;text-transform:none}
+#jft-nav svg{width:22px;height:22px}
+#jft-nav a:is([aria-current],:hover){color:#f1b977}
+body:has(#jft-nav) :is(#floatingBack:not([hidden]),.toast,.app-update-status){bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+body:has(#jft-nav) .has-floating-back .app-update-status,body.has-floating-back:has(#jft-nav) .app-update-status{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+@media(max-width:360px){#jft-nav a{font-size:10px}}

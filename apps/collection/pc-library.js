@@ -125,3 +125,13 @@ export function setupPC(update) {
   storage().then(data=>{if(data && current===base && !review.open) apply(data);})
     .catch(()=>status.textContent='Published PC library · Local storage unavailable');
 }
+
+// Home shares the device's selections without decoding the PC artwork.
+export async function homePCCount() {
+  const chosen = new Map(published.map(g => [g.title,!g.review]));
+  try {
+    const local = await storage();
+    for (const g of local?.games || []) chosen.set(g.title,!g.review);
+  } catch { /* The published catalog remains available. */ }
+  return [...chosen.values()].filter(Boolean).length;
+}
