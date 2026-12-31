@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300">
+<defs>
+<linearGradient id="case" x2="1" y2="1"><stop stop-color="#69978a"/><stop offset="1" stop-color="#112b29"/></linearGradient>
+<linearGradient id="beam" x2="0" y2="1"><stop stop-color="#76ffdc" stop-opacity="0"/><stop offset="1" stop-color="#76ffdc"/></linearGradient>
+<pattern id="bars" width="43" height="100" patternUnits="userSpaceOnUse"><path stroke="#092124" stroke-width="74" stroke-dasharray="5 5 4 2 8 4 2 4 3 6" d="M0 42H43"/></pattern>
+</defs>
+<g transform="rotate(-13 387 145)" stroke="#79ad9d" stroke-width="2">
+<rect x="214" y="48" width="260" height="220" rx="10" fill="#1e4647"/>
+<rect x="234" y="37" width="260" height="220" rx="10" fill="#275755"/>
+<rect x="254" y="26" width="260" height="220" rx="10" fill="url(#case)"/>
+<rect x="278" y="84" width="212" height="108" rx="6" fill="#daede1"/>
+<rect x="294" y="99" width="180" height="80" fill="url(#bars)" stroke="none"/>
+<path d="M263 103v-30h34m175 0h32v30m0 70v30h-32m-175 0h-34v-30" fill="none" stroke="#aeffeb" stroke-width="5"/>
+<path d="M234 84h304v58H234z" fill="url(#beam)" stroke="none"/><path d="M234 142h304" stroke="#bdffef" stroke-width="4"/></g></svg>

@@ -6,35 +6,17 @@ button{font:inherit;border:0;background:none;padding:0;cursor:pointer}
 header,.brand,#status,.row,footer,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
 header{margin:4px 0 20px}
 .brand b{font:600 34px Georgia,serif;color:var(--gold);letter-spacing:-2px}
-.brand span,.intro p,h3{font-weight:700;font-size:11px;letter-spacing:.17em;text-transform:uppercase}
+.brand span,h3{font-weight:700;font-size:11px;letter-spacing:.17em;text-transform:uppercase}
 .brand span{padding-left:12px;border-left:1px solid #efb97c66;line-height:1.55;letter-spacing:.14em}
 #status{font-size:13px;padding:10px 12px;border-radius:40px;border:1px solid var(--line);gap:8px;background:#171512}
 #status i{width:8px;height:8px;border-radius:50%;background:var(--light,#dfaf72);box-shadow:0 0 12px var(--light,#dfaf72)}
 #status svg{display:block;width:17px;color:var(--muted)}
-.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;background:linear-gradient(112deg,#422514,#100f10);border:1px solid #edc69636}
-#art,.scene,.hero:after{position:absolute;inset:0;z-index:-1}
-.scene{background-size:cover;background-position:50% 33%;opacity:0;transition:opacity 1.25s ease}
-.scene.live{opacity:1}
-.hero:after{content:"";background:linear-gradient(90deg,#110e0df5,#1a100cd6 30%,#150e0a35 67%,#0001),linear-gradient(0deg,#0a070979,transparent 60%)}
-.intro{padding:clamp(34px,5.5vw,76px) 5%}
-.intro p{color:var(--gold);margin:0 0 17px}
 h1,h2,strong{font-family:Georgia,'Times New Roman',serif;font-weight:400;margin:0}
-h1{font-size:clamp(36px,5.5vw,74px);letter-spacing:-.04em;line-height:1.03}
-em{color:#ffd09b}
-#rotate{position:absolute;bottom:12px;right:12px;border-radius:50%;background:#100e0dbb;width:38px;height:38px;border:1px solid #fff4;font-size:14px;font-weight:700}
-.launch{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
 .launch a{position:relative;border-radius:18px;padding:21px 19px;background:linear-gradient(125deg,var(--tone,#422919),#191614 95%);border:1px solid #ffffff1f;transition:transform .2s}
-.launch a:nth-child(2){--tone:#253142;--tint:#abcff5}
-.launch a:nth-child(3){--tone:#402322;--tint:#f8b2a1}
-.launch a:nth-child(4){--tone:#1b3430;--tint:#9dd6c2}
 .launch a:after{content:'';width:9px;height:9px;border-top:1.6px solid currentColor;border-right:1.6px solid currentColor;transform:rotate(45deg);position:absolute;right:20px;top:23px;color:#fff8;font-size:19px}
 .launch svg{width:30px;color:var(--tint,var(--gold));margin-bottom:12px}
 .launch strong{display:block;font-size:clamp(22px,2.3vw,30px);letter-spacing:-.03em}
 .launch small{display:block;color:#dfd6cc;margin-top:4px;font-size:13px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:12px 0 24px;border-bottom:1px solid var(--line);margin-bottom:30px}
-.stats a{text-align:center;font-size:13px;color:var(--muted)}
-.stats a+a{border-left:1px solid var(--line)}
-.stats b{display:block;font-size:25px;color:#fff7ec;font-weight:550;font-variant-numeric:tabular-nums}
 h2{font-size:32px;letter-spacing:-.03em}
 h3{color:var(--muted);margin:0}
 .row{margin:22px 0 12px}
@@ -53,24 +35,39 @@ dialog a,dialog input{width:100%;margin-top:12px;border:1px solid #ffffff38}
 dialog input{background:#130f0d;font-size:16px;text-align:left}
 .gold{background:var(--gold);color:#22160e}
 .actions{margin-top:16px}
-@media(hover:hover){.launch a:hover{transform:translateY(-3px);border-color:var(--gold)}.shelf a:hover,.stats a:hover{color:var(--gold)}}
+@media(hover:hover){.launch a:hover{transform:translateY(-3px);border-color:var(--gold)}.shelf a:hover{color:var(--gold)}}
 @media(max-width:760px){
-.launch{grid-template-columns:1fr 1fr;gap:10px;margin:13px 0}
 .launch a{padding:15px;border-radius:15px}
 .launch small{font-size:12px}
 .launch svg{width:25px;margin-bottom:5px}
-.stats b{font-size:21px}.stats a{font-size:11px}
-.stats{padding:9px 0 18px;margin-bottom:22px}
-.intro p,.brand span{font-size:9px;letter-spacing:.12em}
+.brand span{font-size:9px;letter-spacing:.12em}
 .brand{gap:8px}.brand span{padding-left:8px}.brand b{font-size:29px}
 #status{font-size:12px;padding:10px}
 h2{font-size:27px}
 .shelf{gap:10px;margin-right:-5vw;padding-right:5vw}
 .shelf a{flex-basis:32%;min-width:106px}
-.hero{border-radius:17px}.intro{padding:34px 18px}
 header{margin-bottom:14px}
 }
-@media(max-width:370px){.brand span{display:none}.launch a{padding:12px}.launch small{font-size:11px}h1{font-size:31px}}
-@media(prefers-reduced-motion:reduce){.scene,.launch a{transition:none}}
+@media(max-width:370px){.launch a{padding:12px}.launch small{font-size:11px}h1{font-size:31px}}
+@media(prefers-reduced-motion:reduce){.launch a{transition:none}}
 
 [hidden]{display:none!important}
+
+/* Full-width launch cards */
+.launch{display:grid;gap:12px;margin:16px 0 28px}
+.launch a{isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;min-height:clamp(112px,13vw,148px);padding:14px 5%;text-shadow:0 1px 5px #0008}
+.launch [data-app=booth]{--tone:#392322;--tint:#ffb89e;--photo:url(booth.svg)}
+.launch [data-app=importer]{--tone:#16342f;--tint:#a3e5cf;--photo:url(importer.svg)}
+.launch [data-app=worlds]{--tone:#202538;--tint:#bfcdff;--photo:url(../apps/worlds/star-wars/art/ep4.webp)}
+.launch a:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--tone,#362314) 4%,transparent 82%,#110e0d77),var(--photo,none) right 32%/73% auto no-repeat;opacity:.69}
+.launch [data-app=worlds]:before{background:linear-gradient(90deg,#202538 18%,#191c2c22 72%,#0b090a99),linear-gradient(100deg,transparent 55%,#131426 75%,transparent 85%),var(--photo) 54% 34%/45% auto no-repeat,url(../apps/worlds/batman/art/reeves.jpg) right 27%/36% auto no-repeat}
+#covers{position:absolute;z-index:-2;display:grid;grid-template-columns:repeat(5,1fr);width:76%;right:-4%;top:50%;gap:5px;transform:translateY(-50%) rotate(-10deg);opacity:.7}
+#covers img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:4px}
+.launch a:after{top:calc(50% - 5px);color:#fff}
+.launch svg{display:block;margin-bottom:6px;width:24px}
+.launch strong{font-size:clamp(24px,3vw,34px)}
+.launch small{font-size:13px;color:#f4e9df}
+@media(max-width:760px){.launch{gap:10px;margin:12px 0 23px}.launch a:before{background-size:auto,85% auto}.launch [data-app=worlds]:before{background-size:auto,auto,50% auto,38% auto}.launch a{padding:13px 17px}.launch svg{width:21px}}
+@media(max-width:365px){header{gap:4px}.brand span{font-size:8px}#status{padding:8px;gap:4px;font-size:11px}}
+#covers,.launch a:before{mask-image:linear-gradient(90deg,transparent 0%,#000 55%)}
+.launch [data-app=worlds]:before{mask-image:linear-gradient(90deg,transparent 30%,#000 64%)}

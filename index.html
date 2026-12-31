@@ -15,25 +15,14 @@
 <body>
 <header>
   <a class="brand" href="./" aria-label="JFT Home"><b>JFT</b><span>Jockisch<br>Family Theater</span></a>
-  <button id="status" title="Theater connection settings" aria-haspopup="dialog"><i></i><span>Checking</span><span data-icon="gear"></span></button>
+  <button id="status" aria-label="Connection settings" title="Theater connection settings" aria-haspopup="dialog"><i></i><span>Checking</span><span data-icon="gear"></span></button>
 </header>
 <main>
-  <section class="hero">
-    <div id="art" aria-hidden="true"></div>
-    <div class="intro"><p id="date"></p><h1><span id="greeting">Welcome home</span><br><em>David.</em></h1></div>
-    <button id="rotate" aria-label="Pause artwork" hidden>Ⅱ</button>
-  </section>
   <section class="launch" aria-label="Applications">
-    <a data-app="collection" href="./apps/collection/"><span data-icon="collection"></span><strong>Collections</strong><small>Movies &amp; video games</small></a>
-    <a data-app="games" href="#games"><span data-icon="games"></span><strong>JFT Games</strong><small id="gameLabel">Tabletop &amp; library</small></a>
+    <a data-app="collection" href="./apps/collection/"><span id="covers" aria-hidden="true"></span><span data-icon="collection"></span><strong>Collections</strong><small>Movies &amp; video games</small></a>
     <a data-app="booth" href="./apps/booth/"><span data-icon="booth"></span><strong>The Booth</strong><small>Run a presentation</small></a>
-    <a data-app="importer" href="./mobile-importer/"><span data-icon="importer"></span><strong>Importer</strong><small>Manage your library</small></a>
-  </section>
-  <section class="stats" aria-label="At a glance">
-    <a href="./apps/collection/?view=movies"><b id="movies">—</b>Movies</a>
-    <a href="./apps/collection/?view=games"><b id="gamesTotal">—</b>Games</a>
-    <a href="./apps/collection/?view=4k"><b id="uhd">—</b>4K movies</a>
-    <a href="./apps/collection/?view=wishlist"><b id="wish">—</b>Wishlist</a>
+    <a data-app="importer" href="./mobile-importer/"><span data-icon="importer"></span><strong>Importer</strong><small>Add movies &amp; games</small></a>
+    <a data-app="worlds" href="./apps/worlds/"><span data-icon="worlds"></span><strong>JFT Worlds</strong><small>Star Wars &amp; Batman</small></a>
   </section>
   <section class="shelves"><h2>Recently added</h2>
     <div class="row"><h3>Movies</h3><a href="./apps/collection/?view=movies">All movies ›</a></div>
@@ -41,7 +30,6 @@
     <div class="row"><h3>Video games</h3><a href="./apps/collection/?view=games">All games ›</a></div>
     <div class="shelf" id="consoles" aria-label="Recently added games"></div>
   </section>
-  <footer><a data-local="apps/display/" href="./apps/display/">Theater display ›</a><button id="settings">Connection settings</button></footer>
 </main>
 <dialog id="connections">
   <form id="setup">
@@ -49,17 +37,10 @@
     <p id="notice"></p>
     <a class="outline" id="localHome" hidden>Open Home on the theater server ›</a>
     <label>Theater server<input id="theaterURL" type="url" placeholder="http://192.168.1.20:3000"></label>
-    <label>JFT Games<input id="tableURL" type="url" placeholder="http://192.168.1.20:4173"></label>
-    <p>Use the addresses shown by the launchers on your home Wi-Fi. Leave Games blank to use the theater computer on port 4173. Settings stay on this device.</p>
+    <p>Enter your theater server address and port to use The Booth and Importer on home Wi-Fi. This address stays on this device.</p>
+    <a class="outline" data-local="apps/display/" hidden>Open theater display ›</a>
     <div class="actions"><button type="button" data-close>Cancel</button><button class="gold">Save connections</button></div>
   </form>
-</dialog>
-<dialog id="gameMenu">
-  <h2>JFT Games</h2>
-  <a class="gold" id="table">Open tabletop games ›</a>
-  <p>Start JFT Games on the tabletop PC. Phones open the join screen for a live game.</p>
-  <a class="outline" href="./apps/collection/?view=games">Browse video games</a>
-  <div class="actions"><button id="gameSettings">Set address</button><button data-close>Close</button></div>
 </dialog>
 <script defer src="./library/movies/movie-library.js"></script>
 <script type="module" src="./home/home.js"></script>
