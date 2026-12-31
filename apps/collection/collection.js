@@ -1,3 +1,4 @@
+import { franchises as gameFranchises, key, year } from "./game-franchises.js";
 import { buildShelves, movieForDisplay } from "./movie-shelves.js";
 import { setupPC } from "./pc-library.js";
 import { createWall } from "./cover-wall.js";
@@ -259,8 +260,8 @@ function getFilteredMovies() {
   return filtered.sort(compareTitles);
 }
 
-function getFilteredGames() {
-  const query = normalizeText(gameSearch.value);
+function getFilteredGames(skipQuery = false) {
+  const query = skipQuery ? "" : normalizeText(gameSearch.value);
   const platform = gamePlatformFilter.value;
   const genre = gameGenreFilter.value;
 
@@ -832,26 +833,114 @@ function renderPlatformGames(games) {
   });
 }
 
+const franchiseHeader = document.createElement("div");
+franchiseHeader.id = "gameFranchiseHeader";
+franchiseHeader.className = "shelf-header";
+franchiseHeader.hidden = true;
+gameLibraryView.querySelector(".filter-panel").before(franchiseHeader);
+const gameTabs = {all:allGamesViewButton, platform:platformGamesViewButton, franchises:byId("gameFranchises")};
+let openFranchise = null;
+
+function franchiseStats(games) {
+  const platforms = sortPlatforms([...new Set(games.map(g=>g.platform))]);
+  const years = games.map(year).filter(Boolean).sort((a,b)=>a-b);
+  const range = years.length === games.length ? [...new Set([years[0],years.at(-1)])].join("–") :
+    years.length ? "Earliest dated entry " + years[0] : "";
+  const summary = games.length+" entries · "+platforms.length+(platforms.length===1?" platform":" platforms");
+  return {range, summary, platforms};
+}
+
+function leaveFranchise() {
+  const {name,query,scroll,platform,genre} = openFranchise;
+  openFranchise = null;
+  gameSearch.value = query;
+  gamePlatformFilter.value = platform;
+  gameGenreFilter.value = genre;
+  renderGames();
+  [...gameGroups.querySelectorAll(".shelf-card")].find(b=>b.dataset.name===name)?.focus({preventScroll:true});
+  window.scrollTo(0,scroll);
+}
+
+function renderFranchises(filtered) {
+  const query = key(gameSearch.value);
+  const allowed = new Set(filtered);
+  const groups = gameFranchises(getCollectionGames());
+  const results = byId("gameResults");
+  if (openFranchise) {
+    const group = groups.find(g=>g.name===openFranchise.name);
+    const games = (group?.games || []).filter(g=>allowed.has(g))
+      .sort((a,b)=>(year(a)||Infinity)-(year(b)||Infinity)||compareTitles(a,b));
+    franchiseHeader.hidden = false;
+    franchiseHeader.innerHTML = '<button type="button">← All franchises</button><h2></h2><p></p>';
+    franchiseHeader.querySelector("button").onclick = leaveFranchise;
+    franchiseHeader.querySelector("h2").textContent = openFranchise.name;
+    const {summary,range,platforms} = franchiseStats(games);
+    franchiseHeader.querySelector("p").textContent = platforms.map(p=>platformNames[p]||p).join(" · ");
+    results.textContent = [range,summary].filter(Boolean).join(" · ");
+    renderAllGames(games);
+    gameEmptyState.hidden = !!games.length;
+    return;
+  }
+  const section = document.createElement("section");
+  section.className = "shelf-section";
+  section.innerHTML = '<h2>Franchises</h2><div class="shelf-cards"></div>';
+  const cards = section.lastElementChild;
+  for (const {name,games} of groups) {
+    const visible = games.filter(g=>allowed.has(g));
+    if (!visible.length || (query && !key(name).includes(query) &&
+        !visible.some(g=>key(gameSearchText(g)).includes(query)))) continue;
+    const card = document.createElement("button");
+    card.type = "button";
+    card.dataset.name = name;
+    card.className = "feature shelf-card";
+    const {summary,range} = franchiseStats(visible);
+    card.innerHTML = `<span class="wall-art" aria-hidden="true"></span>
+      <span class="wall-copy"><strong>${escapeHtml(name)} <span aria-hidden="true">→</span></strong>
+      <small>${summary}${range ? "<br>"+range : ""}</small></span>`;
+    const dated = visible.filter(year).sort((a,b)=>year(a)-year(b));
+    const sample = dated.length ? dated : visible;
+    fillArt(card.firstElementChild,[sample[0],sample[Math.floor((sample.length-1)/2)],sample.at(-1),...visible]);
+    card.onclick = () => {
+      openFranchise = {name,scroll:window.scrollY,query:gameSearch.value,
+        platform:gamePlatformFilter.value,genre:gameGenreFilter.value};
+      gameSearch.value = "";
+      renderGames();
+      franchiseHeader.querySelector("button").focus({preventScroll:true});
+      window.scrollTo(0,0);
+    };
+    cards.append(card);
+  }
+  const n = cards.childElementCount;
+  results.textContent = n+(n===1?" franchise":" franchises");
+  gameEmptyState.hidden = !!n;
+  if (n) gameGroups.append(section);
+}
+
 function renderGames() {
   updateFilterCounts();
-  const games = getFilteredGames();
+  const browsing = gameViewMode==="franchises";
+  gameSearch.placeholder = browsing && !openFranchise ? "Search franchises or games" : "Search my games";
+  gameSearch.setAttribute("aria-label",gameSearch.placeholder);
+  const games = getFilteredGames(browsing && !openFranchise);
+  gameGroups.replaceChildren();
+  franchiseHeader.hidden = true;
+  if (browsing) return renderFranchises(games);
   byId("gameResults").textContent = games.length.toLocaleString("en-US")+" games";
-  gameGroups.innerHTML = "";
   if (gameViewMode === "platform") renderPlatformGames(games);
   else renderAllGames(games);
   gameEmptyState.hidden = games.length !== 0;
 }
 
 function setGameViewMode(mode) {
+  if (mode==="franchises" && openFranchise) return leaveFranchise();
+  openFranchise = null;
   gameViewMode = mode;
-  const allActive = mode === "all";
-  allGamesViewButton.classList.toggle("active", allActive);
-  platformGamesViewButton.classList.toggle("active", !allActive);
-  allGamesViewButton.setAttribute("aria-selected", String(allActive));
-  platformGamesViewButton.setAttribute("aria-selected", String(!allActive));
+  for (const [id,button] of Object.entries(gameTabs)) {
+    button.classList.toggle("active",id===mode);
+    button.setAttribute("aria-selected",String(id===mode));
+  }
   renderGames();
 }
-
 
 function ratingFilePath(movieId) {
   return `${siteBasePath}/library/ratings/movies/${encodeURIComponent(movieId)}.js`;
@@ -2612,6 +2701,7 @@ movieCollectionsViewButton.addEventListener("click", () => {
 
 byId("clearMovieFiltersButton").addEventListener("click", clearMovieFilters);
 byId("clearGameFiltersButton").addEventListener("click", clearGameFilters);
+gameTabs.franchises.addEventListener("click", () => setGameViewMode("franchises"));
 allGamesViewButton.addEventListener("click", () => setGameViewMode("all"));
 platformGamesViewButton.addEventListener("click", () => setGameViewMode("platform"));
 

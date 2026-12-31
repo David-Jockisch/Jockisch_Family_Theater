@@ -3038,3 +3038,10 @@ dialog.cover-wall {
   .platform-bar {padding-inline:.75rem}
   .platform-bar strong {font-size:.94rem}
 }
+
+#gameLibraryView .game-switch button {padding-inline:.12rem;min-width:0;font-size:clamp(.7rem,3vw,.87rem)}
+#gameLibraryView .game-switch {min-width:0}
+#gameGroups:has(.shelf-section) {grid-template-columns:minmax(0,1fr)}
+#gameGroups .shelf-card .wall-copy {max-width:69%}
+#gameGroups .shelf-card small {line-height:1.45}
+#gameFranchiseHeader p {color:var(--text-muted);font-size:.9rem;line-height:1.6;margin:.4rem 0 .9rem}
