@@ -228,8 +228,8 @@ function addOwnedMovieToSource(source, movie) {
     const later = sections.find(s => normalize(s.label) !== 'games' && s.label.localeCompare(movie.collection, undefined, { sensitivity: 'base', numeric: true }) > 0);
     const insertion = later ? later.index : games.index;
     const block = ['  // ==================================================', `  // ${movie.collection}`, '  // ==================================================', '', formatOwnedMovieObject(movie)].join('\n');
-    const before = normalizedSource.slice(0, insertion).replace(/\s+$/, '').replace(/,\s*$/, '');
-    updated = `${before},\n\n${block},\n\n${normalizedSource.slice(insertion)}`;
+    const before = normalizedSource.slice(0, insertion).trimEnd().replace(/,$/, "");
+    updated = `${before}${before.endsWith('[') ? '' : ','}\n\n${block},\n\n${normalizedSource.slice(insertion)}`;
   }
   return updated.replace(/\n/g, eol);
 }
@@ -281,6 +281,7 @@ function formatWishlistObject(item) {
     }
     lines.push(`    desiredFormat: ${JSON.stringify(item.desiredFormat)},`);
   }
+  if (item.mediaType === 'game' && item.igdbId) lines.push(`    igdbId: ${Number(item.igdbId)},`);
   if (item.mediaType === 'game') lines.push(`    platform: ${JSON.stringify(item.platform)},`);
   lines.push(`    poster: ${JSON.stringify(item.poster)}`, '  }');
   return lines.join('\n');
@@ -398,7 +399,7 @@ function getCompanyNames(game, role) {
 }
 function formatList(values) { return Array.isArray(values) && values.length ? values.map(x => x?.name).filter(Boolean).join(', ') || 'Unknown' : 'Unknown'; }
 function getSortTitle(title) { return String(title || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/['’]/g,'').replace(/[^a-zA-Z0-9\s]+/g,' ').replace(/\s+/g,' ').trim(); }
-function getCollectionName(game) { return game.collection?.name || game.franchises?.[0]?.name || game.name || 'Unknown'; }
+function getCollectionName(game) { return game.collections?.[0]?.name || game.collection?.name || game.franchises?.[0]?.name || game.name || 'Unknown'; }
 
 function registerImporterRoutes(app, options = {}) {
   const projectRoot = options.projectRoot || path.resolve(__dirname, '..');
@@ -466,10 +467,9 @@ function registerImporterRoutes(app, options = {}) {
       item.tmdbId !== '' &&
       incomingTmdbId !== undefined &&
       incomingTmdbId !== null &&
-      incomingTmdbId !== '' &&
-      Number(item.tmdbId) === Number(incomingTmdbId)
+      incomingTmdbId !== ''
     ) {
-      return true;
+      return Number(item.tmdbId) === Number(incomingTmdbId);
     }
 
     const incomingTitle = movieOrObject.title || '';
@@ -522,6 +522,17 @@ function registerImporterRoutes(app, options = {}) {
     ) || null;
   }
 
+  async function fullGame(gameId) {
+    const id = Number(gameId);
+    if (!Number.isSafeInteger(id) || id < 1) throw new Error('Select a valid game.');
+    const auth = await getIGDBToken(clientId, clientSecret);
+    const fields = 'id,name,summary,first_release_date,genres.name,cover.image_id,collections.name,franchises.name,involved_companies.company.name,involved_companies.developer,involved_companies.publisher';
+    const games = await requestIGDB(clientId, auth, `fields ${fields}; where id = ${id}; limit 1;`);
+    const game = games.find(entry => entry.id === id);
+    if (!game?.name) throw new Error('This game is unavailable on IGDB. Choose another result.');
+    return game;
+  }
+
   async function findIGDBByTitle(title, platform) {
     const auth = await getIGDBToken(clientId, clientSecret);
     const search = await requestIGDB(clientId, auth, `search "${escapeIGDB(title)}";\nfields id,name,category,first_release_date,platforms.name,cover.image_id;\nlimit 100;`);
@@ -534,22 +545,24 @@ function registerImporterRoutes(app, options = {}) {
     const movies = loadMovies();
     const suggestions = buildMovieSuggestions(movies, movie);
     const title = overrides.title || movie.title;
-    const previewMovie = { ...movie, title };
-    const id = chooseMovieId(movies, previewMovie, overrides.id || '');
-    const folder = overrides.posterFolder !== undefined ? overrides.posterFolder : suggestions.posterFolder;
+    const identity = { tmdbId: movie.id, title, year: overrides.year || releaseYear(movie.release_date) };
+    const owned = movies.find(item => sameMovieIdentity(item, identity));
+    const previewMovie = { ...movie, title, release_date: identity.year };
+    const id = chooseMovieId([...movies, ...loadWishlist().filter(x => x.mediaType === 'movie')], previewMovie, overrides.id || '');
+    const folder = overrides.posterFolder !== undefined ? overrides.posterFolder : owned ? getPosterFolderFromPath(owned.poster) : suggestions.posterFolder;
     const poster = folder ? `/assets/posters/movies/${folder}/${id}.jpg` : `/assets/posters/movies/${id}.jpg`;
     return {
       id,
       tmdbId: Number(movie.id),
       title,
-      collection: overrides.collection ?? suggestions.collection ?? title,
-      franchise: overrides.franchise ?? suggestions.franchise ?? '',
-      boothGroup: overrides.boothGroup ?? suggestions.boothGroup ?? suggestions.collection ?? title,
+      collection: overrides.collection || owned?.collection || suggestions.collection || title,
+      franchise: overrides.franchise ?? owned?.franchise ?? suggestions.franchise ?? '',
+      boothGroup: overrides.boothGroup ?? owned?.boothGroup ?? suggestions.boothGroup ?? suggestions.collection ?? title,
       edition: overrides.edition || 'Blu Ray',
       year: overrides.year || releaseYear(movie.release_date),
       rating: overrides.rating || getUsRating(movie),
       runtime: overrides.runtime || formatRuntime(movie.runtime),
-      poster,
+      poster: owned?.poster && folder === getPosterFolderFromPath(owned.poster) ? owned.poster : poster,
       posterFolder: folder || '',
       tmdbPosterPath: movie.poster_path || '',
       overview: movie.overview || ''
@@ -592,7 +605,9 @@ function registerImporterRoutes(app, options = {}) {
     const pattern = /\n\];(?=\n\s*export\s+default\s+)/;
     if (!pattern.test(normalizedSource)) throw new Error(`Could not find end of ${platform.value}.js array.`);
     const objectText = formatJavaScriptValue(object).split('\n').map(line => `  ${line}`).join('\n');
-    const updated = normalizedSource.replace(pattern, `,\n\n${objectText}\n];`).replace(/\n/g, eol);
+    const before = normalizedSource.slice(0, normalizedSource.search(pattern)).trimEnd();
+    const separator = before.endsWith('[') || before.endsWith(',') ? '' : ',';
+    const updated = normalizedSource.replace(pattern, () => `${separator}\n\n${objectText}\n];`).replace(/\n/g, eol);
     const backup = backupFile(file, gameBackupDir, platform.value);
     atomicWrite(file, updated);
     return backup;
@@ -642,7 +657,10 @@ function registerImporterRoutes(app, options = {}) {
 
   app.get('/api/importer/movies/:id', wrap(async (req, res) => {
     const movie = await fullMovie(req.params.id);
-    res.json({ success: true, movie: moviePreview(movie) });
+    const preview = moviePreview(movie);
+    preview.ownedEdition = findExistingMovie(loadMovies(), movie, preview)?.edition;
+    const wish = loadWishlist().find(x => x.mediaType === 'movie' && sameMovieIdentity(x, preview));
+    res.json({ success: true, movie: { ...preview, wishedEdition: wish?.desiredFormat } });
   }));
 
   app.post('/api/importer/movies/import', wrap(async (req, res) => {
@@ -754,7 +772,7 @@ function registerImporterRoutes(app, options = {}) {
     const id = slugify(game.name);
     const wishlist = loadWishlist();
     const existing = wishlist.find(x => x.mediaType === 'game' && normalize(x.id) === normalize(id) && normalize(x.platform) === normalize(platform.value));
-    const item = { id, mediaType: 'game', title: game.name, year: gameReleaseYear(game.first_release_date), platform: platform.value, poster: `/assets/posters/games/${platform.value}/${id}.jpg` };
+    const item = { id, igdbId: game.id, mediaType: 'game', title: game.name, year: gameReleaseYear(game.first_release_date), platform: platform.value, poster: `/assets/posters/games/${platform.value}/${id}.jpg` };
     const posterFile = absoluteAsset(item.poster);
     if (!fs.existsSync(posterFile) && game.cover?.image_id) await download(`${IGDB_COVER_BASE}/${game.cover.image_id}.jpg`, posterFile);
     const backup = saveWishlist(item, existing?.id || '', platform.value);
@@ -779,12 +797,13 @@ function registerImporterRoutes(app, options = {}) {
         posterFolder: getPosterFolderFromPath(item.poster)
       });
       preview.poster = item.poster || preview.poster;
+      preview.ownedEdition = findExistingMovie(loadMovies(), movie, preview)?.edition;
       return res.json({ success: true, item, preview });
     }
 
     const platform = platformByValue(item.platform || requestedPlatform);
     if (!platform) return res.status(400).json({ success: false, error: 'Valid platform is required.' });
-    const game = await findIGDBByTitle(item.title, platform);
+    const game = item.igdbId ? await fullGame(item.igdbId) : await findIGDBByTitle(item.title, platform);
     const preview = { ...gameObject(game, platform, 'disc'), igdbId: game.id, summary: game.summary || '', posterUrl: item.poster || (game.cover?.image_id ? `${IGDB_COVER_BASE}/${game.cover.image_id}.jpg` : null) };
     return res.json({ success: true, item, preview });
   }));
@@ -806,8 +825,8 @@ function registerImporterRoutes(app, options = {}) {
         : await findTMDbByTitle(item.title, item.year);
       const object = moviePreview(movie, { ...req.body, title: item.title, id: item.id, year: item.year, posterFolder: getPosterFolderFromPath(item.poster), edition: req.body.edition || item.desiredFormat || 'Blu Ray' });
       delete object.posterFolder; delete object.tmdbPosterPath; delete object.overview;
-      const existing = loadMovies().find(x => normalize(x.id) === normalize(object.id) || normalize(x.title) === normalize(object.title));
-      if (!fs.existsSync(absoluteAsset(item.poster)) && movie.poster_path) await download(`${TMDB_IMAGE_BASE}${movie.poster_path}`, absoluteAsset(item.poster));
+      const existing = findExistingMovie(loadMovies(), movie, object);
+      if (!fs.existsSync(absoluteAsset(object.poster)) && movie.poster_path) await download(`${TMDB_IMAGE_BASE}${movie.poster_path}`, absoluteAsset(object.poster));
       const libraryBackup = writeMovie(object, existing?.id || '');
       const wishlistBackup = removeWishlist(item.id, 'movie');
       return res.json({ success: true, item: object, action: existing ? 'updated' : 'added', libraryBackup, wishlistBackup });
@@ -815,7 +834,7 @@ function registerImporterRoutes(app, options = {}) {
 
     const platform = platformByValue(req.body.platform || item.platform);
     if (!platform) return res.status(400).json({ success: false, error: 'Valid platform is required.' });
-    const game = await findIGDBByTitle(item.title, platform);
+    const game = item.igdbId ? await fullGame(item.igdbId) : await findIGDBByTitle(item.title, platform);
     const object = { ...gameObject(game, platform, req.body.ownership === 'digital' ? 'digital' : 'disc'), ...(req.body.overrides || {}) };
     object.platform = platform.value;
     object.ownership = [req.body.ownership === 'digital' ? 'digital' : 'disc'];
@@ -828,4 +847,3 @@ function registerImporterRoutes(app, options = {}) {
 }
 
 module.exports = { registerImporterRoutes, PLATFORM_OPTIONS };
-

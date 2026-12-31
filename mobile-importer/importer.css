@@ -494,3 +494,18 @@ textarea:focus {
   background: transparent !important;
   backdrop-filter: none !important;
 }
+
+.movie-check {
+  width: min(92vw, 26rem); max-height: 88dvh; overflow: auto;
+  color: #f8f2e9; background: #161411; border: 1px solid #886442;
+  padding: 22px; border-radius: 22px; overflow-wrap: anywhere;
+}
+.movie-check::backdrop { background: rgba(0,0,0,.8); }
+.check-info { display: flex; align-items: center; gap: 16px; margin: 20px 0; }
+.check-info img { width: 30%; aspect-ratio: 2/3; object-fit: cover; border-radius: 9px; }
+.check-info h2 { margin: 0; font-size: 1.4rem; }
+.movie-check p { color: #d5cabe; line-height: 1.45; }
+.check-info strong { color: #f2bb7e; font-size: 1.15rem; }
+.movie-check button { width: 100%; }
+.field input[hidden] { display: none; }
+button:disabled { opacity: .5; }

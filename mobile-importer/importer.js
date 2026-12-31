@@ -85,32 +85,43 @@ function renderSearch(kind) {
   app.innerHTML = searchPanel(kind);
   const input = document.getElementById('searchInput');
   const searchButton = document.getElementById('searchButton');
-  if (kind === 'games') document.getElementById('platformSelect').addEventListener('change', e => state.selectedPlatform = e.target.value);
+  if (kind === 'games') document.getElementById('platformSelect').addEventListener('change', e => { state.selectedPlatform = e.target.value; if (input.value.trim()) run(); else { state.searchNumber++; document.getElementById("results").replaceChildren(); } });
   const run = () => runSearch(kind, input.value.trim());
   searchButton.addEventListener('click', run);
   input.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
-  setTimeout(() => input.focus(), 50);
+  if (state.lastSearch?.kind === kind) {
+    input.value = state.lastSearch.query;
+    runSearch(kind, input.value);
+  } else setTimeout(() => input.focus(), 50);
 }
 
 async function runSearch(kind, query) {
   if (!query) return;
+  document.getElementById('searchInput').blur();
+  state.lastSearch = { kind, query };
+  const request = state.searchNumber = (state.searchNumber || 0) + 1;
   const results = document.getElementById('results');
+  results.inert = false;
   results.innerHTML = '<div class="loader"></div>';
   try {
     const url = kind === 'movies' ? `${API}/movies/search?q=${encodeURIComponent(query)}` : `${API}/games/search?q=${encodeURIComponent(query)}&platform=${encodeURIComponent(state.selectedPlatform)}`;
     const data = await api(url);
+    if (!results.isConnected || request !== state.searchNumber) return;
     if (!data.results.length) { results.innerHTML = '<div class="empty">No matches found.</div>'; return; }
     results.innerHTML = `<div class="interaction-tip"><span class="tap-dot">✓</span><span>Tap the correct result to review it before saving.</span></div><div class="results-grid">${data.results.map(item => mediaCard(item, kind)).join('')}</div>`;
     bindTap('.media-card', async card => {
       const id = card.dataset.id;
-      results.innerHTML = '<div class="loader"></div>';
+      if (results.inert) return;
+      results.inert = true;
+      card.style.opacity = '0.55';
       try {
         const detail = kind === 'movies' ? await api(`${API}/movies/${id}`) : await api(`${API}/games/${id}?platform=${encodeURIComponent(state.selectedPlatform)}`);
+        if (!results.isConnected || request !== state.searchNumber) return;
         state.selected = kind === 'movies' ? { kind, tmdbId: id, ...detail.movie } : { kind, igdbId: id, ...detail.game };
         setRoute(kind === 'movies' ? 'movie-detail' : 'game-detail');
-      } catch (error) { showToast(error.message, 'error'); renderSearch(kind); }
+      } catch (error) { if (results.isConnected && request === state.searchNumber) showToast(error.message, 'error'); } finally { results.inert = false; card.style.opacity = ''; }
     });
-  } catch (error) { results.innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`; }
+  } catch (error) { if (request === state.searchNumber) results.innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`; }
 }
 
 function mediaCard(item, kind, wishlist = false) {
@@ -130,32 +141,104 @@ function field(name, label, value, type = 'text') {
   return `<div class="field"><label for="${name}">${label}</label><input id="${name}" type="${type}" value="${escapeHtml(value || '')}"></div>`;
 }
 
+function formatPicker(id, requested) {
+  const formats = ['4K Blu Ray', 'Blu Ray', 'DVD', 'Digital'];
+  if (requested && !formats.includes(requested)) formats.push(requested);
+  return `<div class="field"><label for="${id}">Format${requested ? ' · Requested ' + escapeHtml(requested) : ''}</label>
+    <select id="${id}" required><option value="">Choose a format…</option>
+    ${formats.map(f => `<option>${escapeHtml(f)}</option>`).join('')}
+    <option value="__custom">Other edition…</option></select>
+    <input hidden id="${id}Custom" aria-label="Other edition" placeholder="Enter edition, e.g. 4K Extended Edition"></div>`;
+}
+
+function bindFormat(id) {
+  const select = document.getElementById(id);
+  select.onchange = () => {
+    const custom = document.getElementById(id + 'Custom');
+    custom.hidden = select.value !== '__custom';
+    if (!custom.hidden) custom.focus();
+  };
+}
+
+async function reviewMovie(action) {
+  const movie = state.selected;
+  const move = action === 'move';
+  const wish = action === 'wish';
+  const fieldId = move ? 'wishEdition' : 'edition';
+  const edition = value(fieldId) === '__custom' ? value(fieldId + 'Custom') : value(fieldId);
+  const title = move ? movie.title : value('title');
+  const year = move ? movie.year : value('year');
+  if (!title || !year || !edition) {
+    const missing = !title ? 'title' : !year ? 'year' : value(fieldId) ? fieldId + 'Custom' : fieldId;
+    document.getElementById(missing)?.focus();
+    showToast('Check the title, year and format before saving.', 'error');
+    return false;
+  }
+  const previous = wish ? movie.wishedEdition : movie.ownedEdition;
+  const destination = wish ? 'Wishlist' : 'Movie Library';
+  const label = (previous ? 'Update ' : 'Add to ') + destination;
+  const poster = movie.tmdbPosterPath ? 'https://image.tmdb.org/t/p/w342' + movie.tmdbPosterPath : movie.poster;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'movie-check';
+  dialog.setAttribute('aria-labelledby', 'checkTitle');
+  dialog.innerHTML = `<div class="eyebrow">Confirm · ${destination}</div>
+    <div class="check-info">${poster ? `<img alt="" src="${escapeHtml(poster)}">` : ''}
+    <div><h2 id="checkTitle">${escapeHtml(title)}</h2><p>${escapeHtml(year)} · ${escapeHtml(movie.runtime)}</p>
+    <strong>${escapeHtml(edition)}</strong></div></div>
+    ${title !== movie.title || String(year) !== String(movie.year) ? `<p>Selected result · ${escapeHtml(movie.title)} (${escapeHtml(movie.year)})</p>` : ''}
+    ${previous ? `<p>This replaces the existing ${escapeHtml(previous)} entry.</p>` : ''}
+    ${move ? '<p>This also removes the movie from your wishlist.</p>' : ''}
+    <form method="dialog" class="action-stack"><button class="secondary-button" autofocus value="cancel">Go back</button>
+    <button class="primary-button" value="save">${label}</button></form>`;
+  document.body.append(dialog);
+  const answer = new Promise(resolve => dialog.onclose = () => resolve(dialog.returnValue === 'save'));
+  dialog.showModal();
+  const ok = await answer;
+  dialog.remove();
+  if (!ok || state.selected !== movie || movie.saving) return false;
+  movie.saving = true;
+  app.querySelectorAll('button').forEach(button => button.disabled = true);
+  return edition;
+}
+
+function finishMovie(movie, success) {
+  movie.saving = false;
+  if (movie !== state.selected) return;
+  if (success) goBack();
+  else app.querySelectorAll('button').forEach(button => button.disabled = false);
+}
+
 function renderMovieDetail() {
   const m = state.selected;
   if (!m) return setRoute('movies', { replace: true });
   pageTitle.textContent = 'Review Movie'; backButton.classList.remove('hidden');
   app.innerHTML = `${detailHero(m, m.tmdbPosterPath ? `https://image.tmdb.org/t/p/w780${m.tmdbPosterPath}` : m.poster, `${m.year} · ${m.rating} · ${m.runtime}`)}
     <section class="panel"><div class="field-grid two">
-      ${field('title','Title',m.title)}${field('edition','Edition',m.edition)}${field('collection','Collection',m.collection)}${field('franchise','Franchise',m.franchise)}${field('boothGroup','Booth Group',m.boothGroup)}${field('posterFolder','Poster Folder',m.posterFolder)}${field('year','Year',m.year)}${field('rating','Rating',m.rating)}${field('runtime','Runtime',m.runtime)}
+      ${field('title','Title',m.title)}${formatPicker('edition')}${field('collection','Collection',m.collection)}${field('franchise','Franchise',m.franchise)}${field('boothGroup','Booth Group',m.boothGroup)}${field('posterFolder','Poster Folder',m.posterFolder)}${field('year','Year',m.year)}${field('rating','Rating',m.rating)}${field('runtime','Runtime',m.runtime)}
     </div></section>
-    <div class="action-stack"><button id="addMovie" class="primary-button" type="button">Add Movie</button><button id="wishlistMovie" class="secondary-button" type="button">Add to Wishlist</button></div>`;
+    <div class="action-stack"><button id="addMovie" class="primary-button" type="button">Review for Library</button><button id="wishlistMovie" class="secondary-button" type="button">Review for Wishlist</button></div>`;
+  bindFormat('edition');
   document.getElementById('addMovie').addEventListener('click', () => saveMovie(false));
   document.getElementById('wishlistMovie').addEventListener('click', () => saveMovie(true));
 }
 
 async function saveMovie(wishlist) {
+  const movie = state.selected;
+  const edition = await reviewMovie(wishlist ? 'wish' : 'library');
+  if (!edition) return;
   const body = { tmdbId: state.selected.tmdbId, title: value('title'), year: value('year'), posterFolder: value('posterFolder') };
   try {
     if (wishlist) {
-      const desiredFormat = value('edition') || '4K Blu Ray';
+      const desiredFormat = edition;
       await api(`${API}/wishlist/movie`, { method: 'POST', body: JSON.stringify({ ...body, desiredFormat }) });
       showToast(`${body.title} added to Wishlist.`);
     } else {
-      Object.assign(body, { edition: value('edition'), collection: value('collection'), franchise: value('franchise'), boothGroup: value('boothGroup'), rating: value('rating'), runtime: value('runtime') });
+      Object.assign(body, { edition, collection: value('collection'), franchise: value('franchise'), boothGroup: value('boothGroup'), rating: value('rating'), runtime: value('runtime') });
       const result = await api(`${API}/movies/import`, { method: 'POST', body: JSON.stringify(body) });
       showToast(`${body.title} ${result.action}.`);
     }
-  } catch (error) { showToast(error.message, 'error'); }
+    finishMovie(movie, true);
+  } catch (error) { finishMovie(movie, false); showToast(error.message, 'error'); }
 }
 
 function renderGameDetail() {
@@ -233,13 +316,17 @@ function renderWishlistMovieReview() {
   const wish = m.wishlistItem || m;
   app.innerHTML = `${detailHero(m, wish.poster || m.poster, `${m.year} · ${m.rating || 'Unknown'} · ${m.runtime || 'Unknown'}`)}
     <section class="panel"><div class="field-grid two">
-      ${field('wishEdition','Edition',wish.desiredFormat || m.edition || 'Blu Ray')}${field('wishCollection','Collection',m.collection || m.title)}${field('wishFranchise','Franchise',m.franchise || '')}${field('wishBooth','Booth Group',m.boothGroup || m.title)}${field('wishRating','Rating',m.rating || 'Unknown')}${field('wishRuntime','Runtime',m.runtime || 'Unknown')}
-    </div></section><button id="confirmWishMovie" class="primary-button" style="width:100%">Add to Library & Remove from Wishlist</button>`;
+      ${formatPicker('wishEdition', wish.desiredFormat)}${field('wishCollection','Collection',m.collection || m.title)}${field('wishFranchise','Franchise',m.franchise || '')}${field('wishBooth','Booth Group',m.boothGroup || m.title)}${field('wishRating','Rating',m.rating || 'Unknown')}${field('wishRuntime','Runtime',m.runtime || 'Unknown')}
+    </div></section><button id="confirmWishMovie" class="primary-button" style="width:100%">Review for Library</button>`;
+  bindFormat('wishEdition');
   document.getElementById('confirmWishMovie').addEventListener('click', async () => {
+    const edition = await reviewMovie('move');
+    if (!edition) return;
     try {
-      await api(`${API}/wishlist/movie/${encodeURIComponent(wish.id)}/move-to-library`, { method: 'POST', body: JSON.stringify({ edition: value('wishEdition'), collection: value('wishCollection'), franchise: value('wishFranchise'), boothGroup: value('wishBooth'), rating: value('wishRating'), runtime: value('wishRuntime') }) });
+      await api(`${API}/wishlist/movie/${encodeURIComponent(wish.id)}/move-to-library`, { method: 'POST', body: JSON.stringify({ edition, collection: value('wishCollection'), franchise: value('wishFranchise'), boothGroup: value('wishBooth'), rating: value('wishRating'), runtime: value('wishRuntime') }) });
+      if (state.selected !== m) return;
       showToast(`${wish.title} moved to Movie Library.`); state.selected = null; state.history = ['home']; setRoute('wishlist', { replace: true });
-    } catch (error) { showToast(error.message, 'error'); }
+    } catch (error) { finishMovie(m, false); showToast(error.message, 'error'); }
   });
 }
 
@@ -249,7 +336,7 @@ function renderWishlistGameReview() {
     <section class="panel"><div class="field-grid two">
       ${field('wishGameTitle','Title',g.title)}${field('wishGameCollection','Collection',g.collection)}${field('wishGamePublisher','Publisher',g.publisher)}${field('wishGameDeveloper','Developer',g.developer)}${field('wishGameGenre','Genre',g.genre)}${field('wishGamePlayers','Players',g.players)}${field('wishGameRating','Rating',g.rating)}
       <div class="field"><label>Ownership</label><select id="wishOwnership"><option value="disc">Disc / Cartridge</option><option value="digital">Digital</option></select></div>
-    </div></section><button id="confirmWishGame" class="primary-button" style="width:100%">Add to Library & Remove from Wishlist</button>`;
+    </div></section><button id="confirmWishGame" class="primary-button" style="width:100%">Review for Library</button>`;
   document.getElementById('confirmWishGame').addEventListener('click', async () => {
     try {
       const overrides = { title: value('wishGameTitle'), collection: value('wishGameCollection'), publisher: value('wishGamePublisher'), developer: value('wishGameDeveloper'), genre: value('wishGameGenre'), players: value('wishGamePlayers'), rating: value('wishGameRating') };
