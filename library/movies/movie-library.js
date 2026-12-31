@@ -1732,6 +1732,20 @@ const movieLibrary = [
     poster: "/assets/posters/movies/marvel/spider-man-across-the-spider-verse.jpg"
   },
 
+  {
+    id: "spider-man-brand-new-day",
+    tmdbId: 969681,
+    collection: "Spider-Man",
+    franchise: "Marvel Cinematic Universe",
+    boothGroup: "Marvel Cinematic Universe",
+    title: "Spider-Man: Brand New Day",
+    edition: "4K Blu Ray",
+    year: "2026",
+    rating: "PG-13",
+    runtime: "2hr 25min",
+    poster: "/assets/posters/movies/marvel/spider-man-brand-new-day.jpg"
+  },
+
   // ==================================================
   // Spider-Verse
   // ==================================================

@@ -1,19 +1,8 @@
 {
     "version": 1,
-    "presentationCount": 18,
+    "presentationCount": 29,
     "shuffle": {
         "demos": [
-            "016",
-            "021",
-            "005",
-            "026",
-            "001",
-            "011",
-            "003",
-            "014",
-            "010",
-            "013",
-            "008",
             "012",
             "018",
             "004",
@@ -22,17 +11,6 @@
             "007"
         ],
         "trailers": [
-            "i",
-            "s",
-            "z",
-            "d",
-            "o",
-            "c",
-            "m",
-            "k",
-            "f",
-            "b",
-            "r",
             "q",
             "j",
             "y",
@@ -42,9 +20,9 @@
         ]
     },
     "lastPresentation": {
-        "number": 18,
-        "startedAt": "2026-10-23T21:32:53.357Z",
-        "pid": 1776,
+        "number": 29,
+        "startedAt": "2026-12-31T15:00:54.802Z",
+        "pid": 8724,
         "playlistFile": "C:\\Users\\david\\AppData\\Local\\Temp\\Jockisch Family Theater\\presentation.m3u",
         "items": [
             {
@@ -55,15 +33,15 @@
             },
             {
                 "type": "demo",
-                "id": "024",
-                "filename": "024.mkv",
-                "path": "C:\\Users\\david\\Videos\\Theater Media\\03 Demos\\024.mkv"
+                "id": "008",
+                "filename": "008.mkv",
+                "path": "C:\\Users\\david\\Videos\\Theater Media\\03 Demos\\008.mkv"
             },
             {
                 "type": "trailer",
-                "id": "n",
-                "filename": "n.mkv",
-                "path": "C:\\Users\\david\\Videos\\Theater Media\\02 Trailers\\n.mkv"
+                "id": "r",
+                "filename": "r.mkv",
+                "path": "C:\\Users\\david\\Videos\\Theater Media\\02 Trailers\\r.mkv"
             },
             {
                 "type": "utility",

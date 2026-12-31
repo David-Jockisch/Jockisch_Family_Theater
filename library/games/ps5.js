@@ -490,6 +490,40 @@ const ps5Games = [
     ownership: ["digital"],
     poster: "/assets/posters/games/ps5/crimson-desert.jpg",
     theaterEnabled: true
+  },
+
+  {
+    id: "marvels-wolverine",
+    title: "Marvel's Wolverine",
+    sortTitle: "Marvels Wolverine",
+    platform: "ps5",
+    release: "2026",
+    publisher: "Sony Interactive Entertainment",
+    developer: "Insomniac Games",
+    genre: "Hack and slash/Beat 'em up, Adventure",
+    players: "1",
+    rating: "Unknown",
+    collection: "Marvel's Spider-Man",
+    ownership: ["disc"],
+    poster: "/assets/posters/games/ps5/marvels-wolverine.jpg",
+    theaterEnabled: true
+  },
+
+  {
+    id: "grand-theft-auto-vi-ultimate-edition",
+    title: "Grand Theft Auto VI: Ultimate Edition",
+    sortTitle: "Grand Theft Auto VI Ultimate Edition",
+    platform: "ps5",
+    release: "2026",
+    publisher: "Take-Two Interactive, Rockstar Games",
+    developer: "Rockstar Games",
+    genre: "Shooter, Racing, Adventure",
+    players: "1",
+    rating: "Unknown",
+    collection: "Grand Theft Auto",
+    ownership: ["digital"],
+    poster: "/assets/posters/games/ps5/grand-theft-auto-vi-ultimate-edition.jpg",
+    theaterEnabled: true
   }
 ];
 
