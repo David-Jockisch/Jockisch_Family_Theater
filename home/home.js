@@ -1,16 +1,8 @@
-import {root, pages, theater, table, icon, originURL} from './nav.js';
+import {root, pages, theater, icon, originURL} from './nav.js';
 import historyDates from './history.js';
 const el = id => document.getElementById(id);
-const count = (id,n) => el(id).textContent = n.toLocaleString('en-US');
 const artwork = item => new URL(item.poster.replace(/^\/+/,''),root).href;
 document.querySelectorAll('[data-icon]').forEach(node => node.innerHTML=icon(node.dataset.icon));
-function greet() {
-  const now=new Date(), hour=now.getHours();
-  el('date').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
-  el('greeting').textContent='Good '+(hour<12?'morning':hour<18?'afternoon':'evening')+',';
-}
-greet();
-setInterval(greet,60000);
 const films = typeof movieLibrary === 'undefined' ? [] : movieLibrary.filter(x=>x && x.type!=='games-library');
 function shelf(target,items,view) {
   const added = x => Date.parse(x.addedAt || historyDates[(x.platform || 'movie')+'/'+x.id]) || 0;
@@ -29,77 +21,53 @@ function shelf(target,items,view) {
     if(x.poster) img.src=artwork(x); else img.onerror();
   }
 }
-if(films.length){
-  count('movies',films.length);
-  count('uhd',films.filter(x=>/4k|uhd/i.test([x.format,x.media,x.edition].join(' '))).length);
-}
 shelf('films',films,'movies');
-import('../library/wishlist/wishlist-library.js').then(m=>count('wish',m.default.filter(Boolean).length)).catch(()=>{});
-import('../library/games/game-library.js').then(async m=>{
+function covers(games=[]) {
+  const container=el('covers');
+  const posters=items=>items.filter(x=>x.poster).slice(-12).reverse();
+  const movies=posters(films), consoles=posters(games);
+  const pool=movies.flatMap((x,i)=>[x,consoles[i]]).filter(Boolean);
+  if(!pool.length) pool.push(...consoles);
+  container.replaceChildren();
+  if(!pool.length)return;
+  for(let i=0;i<10;i++){
+    const picture=new Image();
+    picture.alt='';
+    picture.onerror=()=>picture.remove();
+    picture.src=artwork(pool[i%pool.length]);
+    container.append(picture);
+  }
+}
+covers();
+import('../library/games/game-library.js').then(m=>{
   const games=m.default.filter(Boolean);
   shelf('consoles',games,'games');
-  count('gamesTotal',games.length);
-  const pc=await import('../apps/collection/pc-library.js');
-  count('gamesTotal',games.length+await pc.homePCCount());
+  covers(games);
 }).catch(()=>{if(!el('consoles').childElementCount) el('consoles').textContent='Game library unavailable.';});
 
-const scenes=['dune-part-one','interstellar','the-dark-knight','avatar','top-gun-maverick','dune-part-two']
-  .map(id=>films.find(x=>x.id===id)).filter(x=>x?.poster);
-let index=0, paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function advance() {
-  if(!scenes.length) return;
-  const image=new Image(), item=scenes[index++%scenes.length];
-  image.onload=()=>{
-    const scene=document.createElement('div');
-    scene.className='scene'; scene.style.backgroundImage='url("'+image.src+'")';
-    const old=el('art').lastChild;
-    el('art').append(scene);
-    requestAnimationFrame(()=>requestAnimationFrame(()=>scene.classList.add('live')));
-    if(old) setTimeout(()=>old.remove(),1500);
-  };
-  image.onerror=()=>{scenes.splice(scenes.indexOf(item),1);advance();};
-  image.src=artwork(item);
-}
-function rotation() {
-  el('rotate').hidden=scenes.length<2;
-  el('rotate').textContent=paused?'▶':'Ⅱ';
-  el('rotate').setAttribute('aria-label',paused?'Resume artwork':'Pause artwork');
-}
-advance();rotation();
-el('rotate').onclick=()=>{paused=!paused;rotation();if(!paused)advance();};
-setInterval(()=>{if(!document.hidden && !paused)advance();},12000);
-
-const settings=el('connections'), menu=el('gameMenu');
+const settings=el('connections');
 function openPanel(){
-  if(location.hash==='#games' && !menu.open) menu.showModal();
   if(location.hash==='#connections' && !settings.open){
     el('notice').textContent=el('status').innerText+' · '+el('status').title;
     el('theaterURL').value=theater || '';
-    try { el('tableURL').value=localStorage.getItem('jft.table') || ''; } catch {}
     el('localHome').hidden=!theater || new URL(theater).origin===location.origin;
     if(theater)el('localHome').href=theater;
     settings.showModal();
   }
 }
-for(const dialog of [settings,menu]){
-  dialog.querySelector('[data-close]').onclick=()=>dialog.close();
-  dialog.onclose=()=>{if(!document.querySelector('dialog[open]'))history.replaceState(null,'',location.pathname+location.search);};
-}
-el('settings').onclick=el('status').onclick=()=>location.hash='connections';
-el('gameSettings').onclick=()=>{menu.close();history.replaceState(null,'','#connections');openPanel();};
-el('table').href=table || '#connections';
-if(!table)el('table').onclick=e=>{e.preventDefault();el('gameSettings').click();};
+settings.querySelector('[data-close]').onclick=()=>settings.close();
+settings.onclose=()=>{if(location.hash==='#connections')history.replaceState(null,'',location.pathname+location.search);};
+el('status').onclick=()=>location.hash='connections';
 el('setup').onsubmit=e=>{
   e.preventDefault();
   try {
-    const host=originURL(el('theaterURL').value.trim()),games=originURL(el('tableURL').value.trim());
+    const host=originURL(el('theaterURL').value.trim());
     localStorage.setItem('jft.theater',host);
-    localStorage.setItem('jft.table',games);
     location.replace(new URL('index.html',root).href);
   } catch(error){ el('notice').textContent=error.message; }
 };
 const display=document.querySelector('[data-local]');
-display.href=theater ? new URL(display.dataset.local,theater) : '#connections';
+if(theater){display.href=new URL(display.dataset.local,theater);display.hidden=false;}
 const catalogLinks=[...document.querySelectorAll('a[href]')].filter(link=>
   link.href.startsWith(new URL('apps/collection/',root).href)
 ).map(link=>[link,link.href]);
@@ -113,9 +81,6 @@ function status(label,detail,color){
   el('status').style.setProperty('--light',color);
   for(const key of ['booth','importer']){
     const link=document.querySelector('[data-app="'+key+'"]');
-    const caption=link.querySelector('small');
-    caption.dataset.normal ||= caption.textContent;
-    caption.textContent=label==='Offline'?'Server offline':label==='Remote'?(theater?'Home Wi-Fi required':'Set server address'):caption.dataset.normal;
     const target=label==='Offline'||!theater?'#connections':new URL(key==='booth'?'apps/booth/':'mobile-importer/',theater);
     link.href=target;
     document.querySelector('[data-jft='+key+']').href=target;
@@ -143,7 +108,6 @@ async function refresh(){
   finally{clearTimeout(timeout);}
 }
 window.addEventListener('hashchange',()=>{
-  if(location.hash!=='#games')menu.close();
   if(location.hash!=='#connections')settings.close();
   openPanel();
 });

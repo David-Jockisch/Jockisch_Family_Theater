@@ -1,5 +1,5 @@
 // Only handle Home resources. Other JFT applications manage their own caches.
-const cacheName='jft-home-v1';
+const cacheName='jft-home-v2';
 const base=new URL(self.registration.scope);
 const shell=['./','./index.html','./home.webmanifest','./home/nav.js','./home/nav.css','./home/home.js','./home/home.css','./home/history.js'];
 const paths=new Set(shell.map(p=>new URL(p,base).pathname));
