@@ -264,23 +264,9 @@ const wishlistLibrary = [
     poster: "/assets/posters/movies/marvel/guardians-of-the-galaxy-vol-3.jpg"
   },
 
-  {
-    id: "marvels-wolverine",
-    mediaType: "game",
-    title: "Marvel's Wolverine",
-    year: "2026",
-    platform: "ps5",
-    poster: "/assets/posters/games/ps5/marvels-wolverine.jpg"
-  },
 
-  {
-    id: "grand-theft-auto-vi",
-    mediaType: "game",
-    title: "Grand Theft Auto VI",
-    year: "2026",
-    platform: "ps5",
-    poster: "/assets/posters/games/ps5/grand-theft-auto-vi.jpg"
-  },
+
+
 
   {
     id: "fable",
