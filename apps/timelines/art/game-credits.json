@@ -1,0 +1,372 @@
+{
+  "g-swtor": {
+    "url": "https://lumiere-a.akamaihd.net/v1/images/game_poster_starwarstheoldrepubl_725336d6.jpeg?region=0%2C0%2C500%2C750",
+    "source": "Star Wars: The Old Republic | StarWars.com (https://www.starwars.com/games-apps/star-wars-the-old-republic)",
+    "ratio": 0.67
+  },
+  "g-obiwan": {
+    "url": "https://m.media-amazon.com/images/M/MV5BMjJhYjg4ZjktYTU2MS00ODcwLTk3OGQtZWViMTE1N2YyZGMyXkEyXkFqcGc%40._V1_.jpg",
+    "source": "",
+    "ratio": 0.67
+  },
+  "g-naboo": {
+    "url": "https://cdn.mobygames.com/covers/3817588-star-wars-episode-i-battle-for-naboo-nintendo-64-front-cover.jpg",
+    "source": "Star Wars: Episode I - Battle for Naboo cover or packaging material - MobyGames (https://www.mobygames.com/game/3416/star-wars-episode-i-battle-for-naboo/cover/group-161156/cover-511855/)",
+    "ratio": 1.41
+  },
+  "g-obiwanad": {
+    "url": "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/coby7u.jpg",
+    "source": "Star Wars: Episode I - Obi-Wan's Adventures | \u904a\u3076\u30ed\u30b0 - \u30b2\u30fc\u30e0\u8a73\u7d30 (https://games.asobulo.com/games/star-wars-episode-i-obi-wans-adventures)",
+    "ratio": 0.75
+  },
+  "g-kotor": {
+    "url": "https://lumiere-a.akamaihd.net/v1/images/game_poster_knightsoftheoldrepub_1_d341747d.jpeg?region=0%2C0%2C500%2C750",
+    "source": "Knights of the Old Republic | StarWars.com (https://www.starwars.com/games-apps/knights-of-the-old-republic)",
+    "ratio": 0.67
+  },
+  "g-kotor2": {
+    "url": "https://m.media-amazon.com/images/M/MV5BNmNlMTBlM2UtMDE0Mi00NzgzLTk2ZjgtZjcxN2Y1MjI1YjViXkEyXkFqcGc%40._V1_FMjpg_UX1000_.jpg",
+    "source": "Star Wars: Knights of the Old Republic II - The Sith Lords (Video Game 2004) - IMDb (https://www.imdb.com/title/tt0433458/)",
+    "ratio": 0.67
+  },
+  "g-jpb": {
+    "url": "https://cdn.mos.cms.futurecdn.net/v2/t%3A0%2Cl%3A420%2Ccw%3A1080%2Cch%3A1080%2Cq%3A80%2Cw%3A1080/qFPWb7s4wuxoYgi6nKxKxX.jpg",
+    "source": "'Star Wars: Episode I: Jedi Power Battles' continues to be the most fascinating 'The Phantom Menace' tie-in video game | Space (https://www.space.com/entertainment/space-games-toys/star-wars-episode-i-jedi-power-battles-continues-to-be-the-most-fascinating-the-phantom-menace-tie-in-video-game)",
+    "ratio": 1.0
+  },
+  "g-starfighter": {
+    "url": "https://retroislandny.com/cdn/shop/files/dc251824-e90c-411d-9ea6-f21cfe036c68.png?v=1754598500",
+    "source": "Star Wars Starfighter - Playstation 2",
+    "ratio": 0.7
+  },
+  "g-phantom": {
+    "url": "https://m.media-amazon.com/images/M/MV5BZjYyYjEyZGUtNmZkNy00MTQ0LWJhOTAtNzExZmE3YzQyOTY3XkEyXkFqcGc%40.jpg",
+    "source": "",
+    "ratio": 0.71
+  },
+  "g-racer": {
+    "url": "https://cdn.thegamesdb.net/images/original/boxart/front/5594-1.jpg",
+    "source": "TGDB - Browse - Game - Star Wars Episode I: Racer (https://thegamesdb.net/game.php?id=5594)",
+    "ratio": 0.83
+  },
+  "g-jedialliance": {
+    "url": "https://m.media-amazon.com/images/M/MV5BYzE0ZGM3Y2ItMjdiNS00N2M2LWI3ZjctMWQxMDRhZGY4MDg5XkEyXkFqcGc%40._V1_.jpg",
+    "source": "",
+    "ratio": 0.76
+  },
+  "g-newdroid2": {
+    "url": "https://retromtl.com/cdn/shop/files/GBA-StarWarsNewDroidArmyCIBGood.jpg?v=1753978559",
+    "source": "",
+    "ratio": 1.0
+  },
+  "g-newdroid": {
+    "url": "https://classic.mariogames.be/gba/22739/star-wars-episode-ii-attack-of-the-clones-u-mode7_x.jpg",
+    "source": "Star Wars Episode II - Attack Of The Clones (U)(Mode7) \u2013 Play GBA Online (https://www.mariogames.be/Star_Wars_Episode_II_-_Attack_Of_The_Clones_U_Mode7_Game)",
+    "ratio": 1.0
+  },
+  "g-duels": {
+    "url": "https://m.media-amazon.com/images/M/MV5BMjE0MDgzMzg2MF5BMl5BanBnXkFtZTcwMTU0NjA4MQ%40%40._V1_FMjpg_UX1000_.jpg",
+    "source": "Star Wars: The Clone Wars: Lightsaber Duels (Video Game 2008) - IMDb (https://www.imdb.com/title/tt1245739/)",
+    "ratio": 0.71
+  },
+  "g-racerrevenge": {
+    "url": "https://media.gamestop.com/i/gamestop/20016531/Star-Wars-Racer-Revenge---PlayStation-2?fmt=auto&h=768&w=768",
+    "source": "Star Wars Racer Revenge - PlayStation 2 | LucasArts | GameStop (https://www.gamestop.com/video-games/retro-gaming/products/star-wars-racer-revenge---playstation-2/20016531.html)",
+    "ratio": 1.0
+  },
+  "g-clone2002": {
+    "url": "https://static.wikia.nocookie.net/starwars/images/2/22/TCW-GameCube.jpg/revision/latest?cb=20080415202805",
+    "source": " (https://starwars.fandom.com/wiki/Star_Wars%3A_The_Clone_Wars_%28video_game%29)",
+    "ratio": 0.78
+  },
+  "g-zero": {
+    "url": "https://image.api.playstation.com/vulcan/ap/rnd/202608/2110/422562f57b88bf0efe97eb9dde23aef5ac80fc4a82d4398d.png?thumb=false&w=620",
+    "source": "Latest | Official PlayStation\u2122Store US (https://store.playstation.com/)",
+    "ratio": 1.0
+  },
+  "g-republic": {
+    "url": "https://2.bp.blogspot.com/-OLvhtFXO4s8/UPGbxdtUTwI/AAAAAAAAAz0/xFH7bSsb4KM/s1600/Star%2BWars%2BRepublic%2BCommando%2Bxbox%2Bboxart.jpg",
+    "source": "",
+    "ratio": 0.69
+  },
+  "g-jstarfighter": {
+    "url": "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co1p1n.jpg",
+    "source": "Star Wars: Jedi Starfighter (2002) (https://backloggd.com/games/star-wars-jedi-starfighter/)",
+    "ratio": 0.75
+  },
+  "g-republicheroes": {
+    "url": "https://swcutscenes.com/sites/default/files/TCW_RH_KeyArt.jpg",
+    "source": "Star Wars: The Clone Wars: Republic Heroes (https://swcutscenes.com/cutscene/star-wars-clone-wars-republic-heroes)",
+    "ratio": 0.78
+  },
+  "g-rots": {
+    "url": "https://media.gamestop.com/i/gamestop/20017462/Star-Wars-Episode-III-Revenge-of-the-Sith---PlayStation-2?fmt=auto&h=768&w=768",
+    "source": "Star Wars Episode III Revenge of the Sith - PlayStation 2 | LucasArts | GameStop (https://www.gamestop.com/video-games/retro-gaming/products/star-wars-episode-iii-revenge-of-the-sith---playstation-2/20017462.html)",
+    "ratio": 1.0
+  },
+  "g-lethal": {
+    "url": "https://m.media-amazon.com/images/M/MV5BYjE4MzE0NTAtMTc4NS00NTRhLWE4YzYtOTQwNjgyNGIxZmUzXkEyXkFqcGc%40._V1_.jpg",
+    "source": "Star Wars: Lethal Alliance (Video Game 2006) - IMDb (https://www.imdb.com/title/tt5364848/)",
+    "ratio": 0.67
+  },
+  "g-survivor": {
+    "url": "https://cdn.mobygames.com/covers/18032795-star-wars-jedi-survivor-playstation-5-front-cover.jpg",
+    "source": "",
+    "ratio": 0.8
+  },
+  "g-assault2": {
+    "url": "https://retrofullgames.com/images/GAMES%20img/Sony%20img/Playstation%201%20img/Light%20Gun%20img/Star%20Wars%20-%20Rebel%20Assault%202/Star%20Wars%20-%20Rebel%20Assault%202.jpg",
+    "source": "Star Wars: Rebel Assault II: The Hidden Empire | PlayStation (https://retrofullgames.com/GAME/Sony-Games/PlayStation/Light-Gun/Star-Wars-Rebel-Assault-2-The-Hidden-Empire.html)",
+    "ratio": 1.0
+  },
+  "g-darkforces": {
+    "url": "https://bigboxcollection.com/images/textures/front/DarkForces.webp",
+    "source": "Big Box Collection: Star Wars: Dark Forces (1995, PC, US) (https://bigboxcollection.com/DarkForces.3DBox)",
+    "ratio": 0.78
+  },
+  "g-tfu2": {
+    "url": "https://rebelscum.com/2021/The-Force-Unleashed-2-Poster.jpg",
+    "source": "Rebelscum.com: Expand Your Mind - The Force Unleashed (https://rebelscum.com/story/front/Expand_Your_Mind_The_Force_Unleashed_188833.asp)",
+    "ratio": 0.8
+  },
+  "g-fo": {
+    "url": "https://static.wikia.nocookie.net/starwars/images/5/57/Fallen-Order-Box-Art.jpg/revision/latest/scale-to-width-down/1200?cb=20190607015712",
+    "source": " (https://starwars.fandom.com/wiki/Star_Wars_Jedi%3A_Fallen_Order)",
+    "ratio": 0.8
+  },
+  "g-empirewar": {
+    "url": "https://m.media-amazon.com/images/M/MV5BYWU3Mzg3MTQtNTExYS00Zjk1LWEzODItN2I0MzgyNjc4ZDgzXkEyXkFqcGc%40._V1_.jpg",
+    "source": "Star Wars: Empire at War (Video Game 2006) - IMDb (https://www.imdb.com/title/tt0804909/)",
+    "ratio": 0.67
+  },
+  "g-tfu": {
+    "url": "https://static.wikia.nocookie.net/starwars/images/8/86/TFU_cover_art.png/revision/latest/scale-to-width-down/1200?cb=20130919202357",
+    "source": " (https://starwars.fandom.com/wiki/Star_Wars%3A_The_Force_Unleashed)",
+    "ratio": 0.75
+  },
+  "g-immortal": {
+    "url": "https://image.api.playstation.com/vulcan/ap/rnd/202008/1801/P0dOuFrx3wGqdcpDeGSBjtqJ.jpg",
+    "source": "Vader Immortal: A Star Wars VR Series (https://store.playstation.com/en-us/product/UP1082-CUSA23298_00-1795287597856967)",
+    "ratio": 0.75
+  },
+  "g-yodastories": {
+    "url": "https://cdn.mobygames.com/covers/4437043-star-wars-yoda-stories-windows-front-cover.jpg",
+    "source": "Star Wars: Yoda Stories cover or packaging material - MobyGames (https://www.mobygames.com/game/1354/star-wars-yoda-stories/cover/group-4919/cover-64426/)",
+    "ratio": 0.79
+  },
+  "g-renegade": {
+    "url": "https://m.media-amazon.com/images/M/MV5BM2ExNDk5MTktYzM0Yy00YTlhLWEzOTgtODFkZDY4OWNiMjdmXkEyXkFqcGc%40._V1_.jpg",
+    "source": "Star Wars Battlefront: Renegade Squadron (Video Game 2007) - IMDb (https://www.imdb.com/title/tt1117633/)",
+    "ratio": 0.67
+  },
+  "g-outlaws": {
+    "url": "https://playtracker.net/cdn-cgi/image/format%3Dauto/https%3A/playtracker-apollo.fra1.cdn.digitaloceanspaces.com/thumbnails/game_thumb_99863.jpg",
+    "source": "Star Wars Outlaws stats, graphs, and player estimates | PlayTracker Insight (https://playtracker.net/insight/game/99863)",
+    "ratio": 1.0
+  },
+  "g-xwingvtie": {
+    "url": "https://cdn.mobygames.com/covers/4034604-star-wars-x-wing-vs-tie-fighter-windows-front-cover.jpg",
+    "source": "Star Wars: X-Wing vs. TIE Fighter cover or packaging material - MobyGames (https://www.mobygames.com/game/244/star-wars-x-wing-vs-tie-fighter/cover/group-4915/cover-342/)",
+    "ratio": 0.85
+  },
+  "g-alliance": {
+    "url": "https://m.media-amazon.com/images/M/MV5BYThlODRjOWQtMzA4Ny00YzBkLTg1OWMtMzRmNDQ1MTdkMzcyXkEyXkFqcGc%40._V1_FMjpg_UX1000_.jpg",
+    "source": "Star Wars: X-Wing Alliance (Video Game 1999) - IMDb (https://www.imdb.com/title/tt0246253/)",
+    "ratio": 0.78
+  },
+  "g-rogueleader": {
+    "url": "https://lumiere-a.akamaihd.net/v1/images/image_591dfb14.jpeg",
+    "source": "Happy Rancor: Star Wars: Rogue Squadron II -- Rogue Leader | StarWars.com (https://www.starwars.com/news/happy-rancor-star-wars-rogue-squadron-ii-rogue-leader)",
+    "ratio": 0.72
+  },
+  "g-masters": {
+    "url": "https://m.media-amazon.com/images/M/MV5BYjA5Yjk3NDQtN2UyNS00NDUzLTgyZWQtZDlhMGU5ZThiYjQ5XkEyXkFqcGc%40._V1_FMjpg_UX1000_.jpg",
+    "source": "",
+    "ratio": 0.67
+  },
+  "g-roguesquad": {
+    "url": "https://cdn2.steamgriddb.com/grid/8d9a2791ef06f6aa0c77737192aa9183.png",
+    "source": "Grid for Star Wars: Rogue Squadron by MANE0395 - SteamGridDB (https://www.steamgriddb.com/grid/622673)",
+    "ratio": 0.67
+  },
+  "g-shadow": {
+    "url": "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co25xv.jpg",
+    "source": "Star Wars: Shadows of the Empire (1996) (https://backloggd.com/games/star-wars-shadows-of-the-empire/)",
+    "ratio": 0.75
+  },
+  "g-rebelstrike": {
+    "url": "https://pbs.twimg.com/media/F89VHtzWcAAXOvK.png",
+    "source": "The Spaceshipper \ud83d\ude80 (@TheSpaceshipper) on X (https://x.com/TheSpaceshipper/status/1715729168590053458)",
+    "ratio": 0.78
+  },
+  "g-elite": {
+    "url": "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/coal7m.jpg",
+    "source": "Star Wars: Battlefront - Elite Squadron (2009) (https://backloggd.com/games/star-wars-battlefront-elite-squadron--1/)",
+    "ratio": 0.75
+  },
+  "g-squadron": {
+    "url": "https://images.pushsquare.com/2c6489e780232/star-wars-squadrons-cover.cover_large.jpg",
+    "source": "",
+    "ratio": 0.79
+  },
+  "g-mysteries": {
+    "url": "https://m.media-amazon.com/images/M/MV5BMGNhMThkZTEtMzQzZS00MWM3LTljYjEtMjM1YTlhZWFiNmVhXkEyXkFqcGc%40._V1_.jpg",
+    "source": "Star Wars: Jedi Knight - Mysteries of the Sith (Videojuego 1998) - IMDb (https://www.imdb.com/es/title/tt0164179/)",
+    "ratio": 0.78
+  },
+  "g-dark2": {
+    "url": "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co25xt.jpg",
+    "source": "Star Wars: Jedi Knight - Dark Forces II (1997) (https://backloggd.com/games/star-wars-jedi-knight-dark-forces-ii/)",
+    "ratio": 0.75
+  },
+  "g-galacticracer": {
+    "url": "https://s1.cdn.autoevolution.com/images/news/gallery/star-wars-galactic-racer-trailer-somehow-podracing-returned_3.jpg",
+    "source": "",
+    "ratio": 0.8
+  },
+  "g-academy": {
+    "url": "https://gamefaqs.gamespot.com/a/box/7/7/6/52776_back.jpg",
+    "source": "",
+    "ratio": 0.71
+  },
+  "g-hunters": {
+    "url": "https://images.igdb.com/igdb/image/upload/t_original/co4rpw.webp",
+    "source": "Star Wars: Hunters (2024) (https://www.igdb.com/games/star-wars-hunters)",
+    "ratio": 0.75
+  },
+  "g-galaxies": {
+    "url": "https://www.gamereactor.es/media/60/starwarsgalaxies_106026.jpg",
+    "source": "Star Wars Galaxies - Gamereactor Espa\u00f1a (https://www.gamereactor.es/star-wars-galaxies/)",
+    "ratio": 0.71
+  },
+  "g-bf2017": {
+    "url": "https://cdn.awsli.com.br/2500x2500/53/53761/produto/19049609/bf3d12a0cb.jpg",
+    "source": "",
+    "ratio": 0.8
+  },
+  "g-outcast": {
+    "url": "https://m.media-amazon.com/images/M/MV5BYjc5NmYzMGYtYmNlNC00NGU3LTg2YmEtMjFmMDliM2VjMTE3XkEyXkFqcGc%40._V1_.jpg",
+    "source": "Star Wars: Jedi Knight II - Jedi Outcast (Video Game 2002) - IMDb (https://www.imdb.com/title/tt0297410/)",
+    "ratio": 0.8
+  },
+  "g-bombad": {
+    "url": "https://www.gamersgoretro.com/cdn/shop/files/dafabc47d38899562546d75993d1cbe5cde0bbaf_1758414213_Star_20Wars_20-_20Super_20Bombad_20Racing_20_28USA_29.png?v=1758414217",
+    "source": "Star Wars Super Bombad Racing \u2013 PlayStation 2 Game | Racing (https://www.gamersgoretro.com/products/star-wars-super-bombad-racing-playstation-2-ps2)",
+    "ratio": 0.71
+  },
+  "g-legocomplete": {
+    "url": "https://images.nintendolife.com/6d0552dd6cea7/lego-star-wars-the-complete-saga-cover.cover_large.jpg",
+    "source": "",
+    "ratio": 0.71
+  },
+  "g-bf2classic": {
+    "url": "https://www.speedrun.com/static/game/j1neg91p/cover.png?v=cbfde33",
+    "source": "Star Wars: Battlefront II - Speedrun.com (https://www.speedrun.com/swbf2)",
+    "ratio": 0.73
+  },
+  "g-demolition": {
+    "url": "https://cdn.mobygames.com/promos/18412146-star-wars-demolition-magazine-advertisement-nextgen-united-state.jpg",
+    "source": "",
+    "ratio": 0.83
+  },
+  "g-lego1": {
+    "url": "https://m.media-amazon.com/images/M/MV5BMjZlN2JmYmMtMWU1Ni00ZGNhLWFmZWEtMGYzNjE1YjgxZTc5XkEyXkFqcGc%40._V1_.jpg",
+    "source": "Lego Star Wars: The Video Game (Video Game 2005) - IMDb (https://www.imdb.com/title/tt0486613/)",
+    "ratio": 0.67
+  },
+  "g-bfclassic": {
+    "url": "https://gamebomb.ru/files/galleries/001/2/22/309201.jpg",
+    "source": "Star Wars: Battlefront (2004) - \u0434\u0430\u0442\u0430 \u0432\u044b\u0445\u043e\u0434\u0430, \u043e\u0446\u0435\u043d\u043a\u0438, \u0441\u0438\u0441\u0442\u0435\u043c\u043d\u044b\u0435 \u0442\u0440\u0435\u0431\u043e\u0432\u0430\u043d\u0438\u044f, \u043e\u0444\u0438\u0446\u0438\u0430\u043b\u044c\u043d\u044b\u0439 \u0441\u0430\u0439\u0442 - Gamebomb.ru (https://gamebomb.ru/games/27684)",
+    "ratio": 0.78
+  },
+  "g-galaxyedge": {
+    "url": "https://m.media-amazon.com/images/M/MV5BMjM1YTkzMjUtZTk0NC00YjUwLWFlNmMtN2Q0OTYyZmM4Zjg0XkEyXkFqcGc%40._V1_.jpg",
+    "source": "Star Wars: Tales from the Galaxy's Edge (Video Game 2020) - IMDb (https://www.imdb.com/title/tt13496518/)",
+    "ratio": 0.7
+  },
+  "g-lego2": {
+    "url": "https://www.speedrun.com/static/game/3dx2251y/cover.jpg?v=d245931",
+    "source": "LEGO Star Wars II: The Original Trilogy - Speedrun.com (https://www.speedrun.com/lsw2)",
+    "ratio": 0.71
+  },
+  "g-droidrepair": {
+    "url": "https://cdn2.steamgriddb.com/file/sgdb-cdn/grid/706e0c87b8e70fe2c230eda28381f30a.png",
+    "source": "",
+    "ratio": 0.67
+  },
+  "g-bf2015": {
+    "url": "https://m.media-amazon.com/images/M/MV5BNjk4YTc5MWUtNjRhMi00YWJkLTg5NWUtZTQyNjMzOWEyOGUxXkEyXkFqcGc%40._V1_.jpg",
+    "source": "",
+    "ratio": 0.67
+  },
+  "g-pinball": {
+    "url": "https://cdn.mobygames.com/covers/7087121-pinball-fx2-star-wars-pinball-playstation-3-front-cover.jpg",
+    "source": "Pinball FX2: Star Wars Pinball (2013) - MobyGames (https://www.mobygames.com/game/68203/pinball-fx2-star-wars-pinball/)",
+    "ratio": 1.0
+  },
+  "g-galaxyheroes": {
+    "url": "https://lumiere-a.akamaihd.net/v1/images/game-icon-swgoh-keyart-1x1_f0524cb9.jpeg?region=0%2C0%2C1080%2C1080",
+    "source": "",
+    "ratio": 1.0
+  },
+  "g-legosky": {
+    "url": "https://p2.trrsf.com/image/fget/cf/1200/1600/middle/images.terra.com/2022/01/20/lego-star-wars.jpeg",
+    "source": "",
+    "ratio": 0.75
+  },
+  "g-battlegrounds": {
+    "url": "https://cdn.mobygames.com/covers/9805849-star-wars-galactic-battlegrounds-windows-front-cover.jpg",
+    "source": "Star Wars: Galactic Battlegrounds cover or packaging material - MobyGames (https://www.mobygames.com/game/5332/star-wars-galactic-battlegrounds/cover/group-295128/cover-735385/)",
+    "ratio": 0.7
+  },
+  "g-kinnect": {
+    "url": "https://lumiere-a.akamaihd.net/v1/images/Kinect-SW-1x1_286383bd.jpeg",
+    "source": "Kinect Star Wars | StarWars.com (https://www.starwars.com/games-apps/kinect-star-wars)",
+    "ratio": 1.0
+  },
+  "g-legoforce": {
+    "url": "https://www.lego.com/cdn/cs/set/assets/blt065e6f2e361e9ce8/5005140.jpg",
+    "source": "",
+    "ratio": 0.78
+  },
+  "g-legocastaways": {
+    "url": "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co91rn.jpg",
+    "source": "",
+    "ratio": 0.75
+  },
+  "g-angry": {
+    "url": "https://media.gamestop.com/i/gamestop/10110672/Angry-Birds-Star-Wars---PlayStation-3",
+    "source": "",
+    "ratio": 0.87
+  },
+  "g-ultra": {
+    "url": "https://assetsio.gnwcdn.com/co2hr1.jpg?auto=webp&fit=bounds&format=jpg&height=2048&quality=85&width=2048",
+    "source": "Angry Birds: Star Wars 2 | Eurogamer.es (https://www.eurogamer.es/games/angry-birds-star-wars-2)",
+    "ratio": 0.75
+  },
+  "g-lego3": {
+    "url": "https://images1.wikia.nocookie.net/__cb20110119184858/starwars/images/4/4b/Lego_Star_Wars3.jpg",
+    "source": "LEGO Star Wars III: The Clone Wars | Wookieepedia | Fandom (https://starwars.wikia.com/wiki/LEGO_Star_Wars_III%3A_The_Clone_Wars)",
+    "ratio": 0.8
+  },
+  "g-legobattles": {
+    "url": "https://cdn.mos.cms.futurecdn.net/v2/t%3A0%2Cl%3A350%2Ccw%3A899%2Cch%3A899%2Cq%3A80%2Cw%3A899/uBkNcC3i628GM6b9X2xfAW.jpg",
+    "source": "Lego Star Wars Battles is Clash Royale for brick builders in a galaxy far, far away | TechRadar (https://www.techradar.com/news/lego-star-wars-battles-is-clash-royale-for-brick-builders-in-a-galaxy-far-far-away)",
+    "ratio": 1.0
+  },
+  "g-classiccollection": {
+    "url": "https://store-images.s-microsoft.com/image/apps.57353.14152583263281692.b0348270-2c83-49db-bddc-2a31747e53df.95e4e751-bba8-4262-ba40-3f45d6726179",
+    "source": "Buy STAR WARS\u2122: Battlefront Classic Collection | Xbox (https://www.xbox.com/en-IN/games/store/star-wars-battlefront-classic-collection/9pdkzcq8j879)",
+    "ratio": 0.67
+  },
+  "g-uprising": {
+    "url": "https://lumiere-a.akamaihd.net/v1/images/uprising-key-art_a653977c.jpeg?region=0%2C0%2C2048%2C2048",
+    "source": "StarWars.com Uprising",
+    "ratio": 1.0
+  },
+  "g-commander": {
+    "url": "https://lumiere-a.akamaihd.net/v1/images/keyart-squadwars-final_d553f85b.jpeg?region=0%2C0%2C1280%2C719",
+    "source": "StarWars.com Commander",
+    "ratio": 1.78
+  }
+}
