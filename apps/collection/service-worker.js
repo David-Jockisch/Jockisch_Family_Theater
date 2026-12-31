@@ -1,4 +1,4 @@
-const CACHE_VERSION = "jft-collection-v24";
+const CACHE_VERSION = "jft-collection-v25";
 const APP_SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const IMAGE_CACHE = "jft-collection-v11-images";
 

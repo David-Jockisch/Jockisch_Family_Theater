@@ -419,24 +419,80 @@ byId("movieWall").onclick = () => openWall("movies");
 byId("pcWall").onclick = () => openWall("pc");
 byId("gameWall").onclick = () => openWall("games");
 
-function bindDetailBack(id, fallback) {
-  const button = byId(id);
-  if (!returnWall) return button.addEventListener("click", fallback);
-  const kind = returnWall;
-  button.textContent = "← Back to Cover Wall";
-  button.onclick = () => {
-    showView(kind === "movies" ? movieLibraryView : gameLibraryView, kind === "movies" ? "movies" : "games");
-    openWall(kind, true);
-  };
+const floatingBack = document.createElement("button");
+floatingBack.id = "floatingBack";
+floatingBack.type = "button";
+floatingBack.hidden = true;
+floatingBack.innerHTML = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none"
+  stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+  aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back`;
+document.body.append(floatingBack);
+
+const libraries = new Map([
+  [movieLibraryView,"movies"], [gameLibraryView,"games"],
+  [playlistLibraryView,"playlists"], [wishlistLibraryView,"wishlist"]
+]);
+let libraryPlace, guidePlace, guideRequest = 0;
+
+function rememberPlace(view) {
+  return {view, scroll:window.scrollY, focus:document.activeElement};
+}
+
+function restorePlace(place) {
+  if (place.view === playlistLibraryView) {
+    const playlistId = place.focus?.dataset.playlistId;
+    renderPlaylists();
+    place.focus = [...playlistGrid.children].find(card => card.dataset.playlistId === playlistId) || playlistLibraryView.querySelector("[aria-pressed=true]");
+  }
+  showView(place.view, libraries.get(place.view) || "movies");
+  if (place.focus?.isConnected) place.focus.focus({preventScroll:true});
+  window.scrollTo(0,place.scroll);
+}
+
+function updateBack() {
+  const view = views.find(node => node.classList.contains("active"));
+  let action, destination;
+  if (view === movieLibraryView && shelfPath.length) {
+    action = leaveShelf;
+    destination = shelfPath.at(-2)?.group.name || "Collections";
+  } else if (view === gameLibraryView && openFranchise) {
+    action = leaveFranchise;
+    destination = "Franchises";
+  } else if (view === movieGuideView) {
+    action = () => restorePlace(guidePlace);
+    destination = "Movie";
+  } else if (libraryPlace && [movieDetailView,gameDetailView,playlistDetailView,wishlistDetailView].includes(view)) {
+    const wallKind = returnWall;
+    destination = wallKind ? "Cover Wall" : ({
+      movies:shelfPath.at(-1)?.group.name || "Movies",
+      games:openFranchise?.name || "Games", playlists:"Playlists", wishlist:"Wishlist"
+    })[libraries.get(libraryPlace.view)];
+    action = () => {
+      restorePlace(libraryPlace);
+      if (wallKind) openWall(wallKind,true);
+    };
+  }
+  floatingBack.hidden = !action;
+  floatingBack.onclick = action || null;
+  floatingBack.title = action ? "Back to "+destination : "";
+  floatingBack.setAttribute("aria-label",floatingBack.title);
+  document.body.classList.toggle("has-floating-back",!!action);
 }
 
 function showView(targetView, activeLibrary = "") {
+  const from = views.find(view => view.classList.contains("active"));
+  if (libraries.has(from) && !libraries.has(targetView) && targetView !== homeView) {
+    libraryPlace = rememberPlace(from);
+  }
+  if (from === movieDetailView && targetView === movieGuideView) guidePlace = rememberPlace(from);
+  if (from === movieGuideView && targetView !== from) guideRequest++;
   if (![movieDetailView, movieGuideView, gameDetailView].includes(targetView)) returnWall = null;
   setPageViewMode(targetView);
   views.forEach(view => view.classList.remove("active"));
   targetView.classList.add("active");
   byId("pageTitle").textContent = ({movies:"Movies",games:"Games",playlists:"Playlists",wishlist:"Wishlist"})[activeLibrary] || "Collection";
   setActiveLibraryTab(activeLibrary);
+  updateBack();
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
@@ -479,7 +535,7 @@ function enterShelf(group) {
   shelfPath.push({ group, query: movieSearch.value, scroll: window.scrollY });
   movieSearch.value = "";
   renderMovies();
-  shelfHeader.querySelector("button").focus({preventScroll:true});
+  shelfHeader.querySelector("h2").focus({preventScroll:true});
   window.scrollTo(0,0);
 }
 
@@ -532,9 +588,7 @@ function renderShelves() {
     collectionEmptyState.hidden = !!movieCollectionGrid.childElementCount;
     return;
   }
-  shelfHeader.innerHTML = `<button type="button">← ${escapeHtml(shelfPath.at(-2)?.group.name || "Collections")}</button>
-    <h2>${escapeHtml(active.name)}</h2>`;
-  shelfHeader.querySelector("button").onclick = leaveShelf;
+  shelfHeader.innerHTML = `<h2 tabindex="-1">${escapeHtml(active.name)}</h2>`;
   if (!query && active.children?.length) appendShelves("Browse by series",active.children);
   const movies = active.movies.filter(matches).sort((a,b) => (parseInt(a.year)||9999)-(parseInt(b.year)||9999) || compareTitles(a,b));
   const label = document.createElement("div");
@@ -548,6 +602,7 @@ function renderShelves() {
 
 function renderMovies() {
   updateFilterCounts();
+  updateBack();
 
   const showingCollections = movieViewMode === "collections";
   movieLibraryView.classList.toggle("collection-mode", showingCollections);
@@ -695,13 +750,9 @@ function showWishlistDetail(item) {
             <p>Wanted for the JFT ${isGame ? "game" : "movie"} collection.</p>
           </section>
         </div>
-        <div class="detail-actions">
-          <button id="wishlistDetailBackButton" class="back-button" type="button">← Back to Wishlist</button>
-        </div>
       </div>
     </article>`;
 
-  byId("wishlistDetailBackButton").addEventListener("click", showWishlistLibrary);
   showView(wishlistDetailView, "wishlist");
 }
 
@@ -871,8 +922,7 @@ function renderFranchises(filtered) {
     const games = (group?.games || []).filter(g=>allowed.has(g))
       .sort((a,b)=>(year(a)||Infinity)-(year(b)||Infinity)||compareTitles(a,b));
     franchiseHeader.hidden = false;
-    franchiseHeader.innerHTML = '<button type="button">← All franchises</button><h2></h2><p></p>';
-    franchiseHeader.querySelector("button").onclick = leaveFranchise;
+    franchiseHeader.innerHTML = '<h2 tabindex="-1"></h2><p></p>';
     franchiseHeader.querySelector("h2").textContent = openFranchise.name;
     const {summary,range,platforms} = franchiseStats(games);
     franchiseHeader.querySelector("p").textContent = platforms.map(p=>platformNames[p]||p).join(" · ");
@@ -905,7 +955,7 @@ function renderFranchises(filtered) {
         platform:gamePlatformFilter.value,genre:gameGenreFilter.value};
       gameSearch.value = "";
       renderGames();
-      franchiseHeader.querySelector("button").focus({preventScroll:true});
+      franchiseHeader.querySelector("h2").focus({preventScroll:true});
       window.scrollTo(0,0);
     };
     cards.append(card);
@@ -917,6 +967,7 @@ function renderFranchises(filtered) {
 }
 
 function renderGames() {
+  updateBack();
   updateFilterCounts();
   const browsing = gameViewMode==="franchises";
   gameSearch.placeholder = browsing && !openFranchise ? "Search franchises or games" : "Search my games";
@@ -1257,17 +1308,13 @@ function renderMovieGuide(movie, guide) {
           </div>`}
 
         ${credits}
-        <div class="guide-actions">
-          <button id="guideBackButton" class="back-button" type="button">← Back to Movie</button>
-        </div>
       </div>
     </article>`;
 
-  byId("guideBackButton").addEventListener("click", () => showMovieDetail(movie));
-  showView(movieGuideView, "movies");
 }
 
 async function showMovieGuide(movie) {
+  const request = ++guideRequest;
   movieGuide.innerHTML = `
     <div class="guide-loading" role="status">
       <span class="guide-loading-mark" aria-hidden="true">JFT</span>
@@ -1278,6 +1325,7 @@ async function showMovieGuide(movie) {
 
   try {
     const guide = await loadMovieGuide(movie);
+    if (request !== guideRequest) return;
 
     if (!guide) {
       movieGuide.innerHTML = `
@@ -1288,20 +1336,14 @@ async function showMovieGuide(movie) {
             Run the JFT Movie Guide generator from Developer Tools to create
             this movie's starter file.
           </p>
-          <button id="guideMissingBackButton" class="back-button" type="button">
-            ← Back to Movie
-          </button>
         </div>`;
 
-      byId("guideMissingBackButton").addEventListener(
-        "click",
-        () => showMovieDetail(movie)
-      );
       return;
     }
 
     renderMovieGuide(movie, guide);
   } catch (error) {
+    if (request !== guideRequest) return;
     console.error("JFT Movie Guide failed to load:", error);
 
     movieGuide.innerHTML = `
@@ -1309,20 +1351,12 @@ async function showMovieGuide(movie) {
         <span aria-hidden="true">!</span>
         <h2>Guide unavailable</h2>
         <p>${escapeHtml(error.message || "The movie guide could not be loaded.")}</p>
-        <button id="guideErrorBackButton" class="back-button" type="button">
-          ← Back to Movie
-        </button>
       </div>`;
 
-    byId("guideErrorBackButton").addEventListener(
-      "click",
-      () => showMovieDetail(movie)
-    );
   }
 }
 
 function showMovieDetail(movie) {
-  const previousScroll = window.scrollY;
   const format = getMovieFormat(movie), title = escapeHtml(movie.title || "Untitled");
   const poster = escapeHtml(assetPath(movie.poster));
   movieDetail.innerHTML = `
@@ -1334,14 +1368,9 @@ function showMovieDetail(movie) {
           ${movie.franchise ? `<section class="detail-section"><h3>Franchise</h3><p>${escapeHtml(movie.franchise)}</p></section>` : ""}
         </div><div class="detail-actions detail-actions-stack">
           <button id="movieGuideButton" class="movie-guide-button" type="button">JFT Movie Guide</button>
-          <button id="detailBackButton" class="back-button" type="button">← Back to Movies</button>
         </div>
       </div></article>`;
   byId("movieGuideButton").addEventListener("click", () => showMovieGuide(movie));
-  bindDetailBack("detailBackButton", () => {
-    showMovieLibrary();
-    window.scrollTo(0, previousScroll);
-  });
   showView(movieDetailView, "movies");
 }
 
@@ -1361,7 +1390,7 @@ function showGameDetail(game, versions = game.versions, selected = 0) {
         <div class="detail-copy"><h2>${title}</h2><p class="detail-edition">${escapeHtml(platformName)}</p>
           <div class="detail-meta">${game.release ? `<span>${escapeHtml(game.release)}</span>` : ""}${game.rating ? `<span>${escapeHtml(game.rating)}</span>` : ""}${game.players ? `<span>${escapeHtml(game.players)} Players</span>` : ""}</div>
           <dl class="game-detail-list">${detailRow("Platform", platformName)}${detailRow("Genre", valueList(game.genre).join(", "))}${detailRow("Developer", game.developer)}${detailRow("Publisher", game.publisher)}${detailRow("Collection", game.collection)}${detailRow("Ownership", ownership)}${detailRow("Included with", game.access)}</dl>
-        </div><div class="detail-actions">${game.store && game.access ? `<a class="back-button" href="${escapeHtml(game.store)}" target="_blank" rel="noopener noreferrer">Open store</a>` : ""}<button id="gameDetailBackButton" class="back-button" type="button">← Back to Games</button></div>
+        </div><div class="detail-actions">${game.store && game.access ? `<a class="back-button" href="${escapeHtml(game.store)}" target="_blank" rel="noopener noreferrer">Open store</a>` : ""}</div>
       </div></article>`;
   if (versions?.length > 1) {
     const label = document.createElement("label");
@@ -1381,7 +1410,6 @@ function showGameDetail(game, versions = game.versions, selected = 0) {
     label.append(select);
     gameDetail.querySelector(".game-detail-list").before(label);
   }
-  bindDetailBack("gameDetailBackButton", showGameLibrary);
   showView(gameDetailView, "games");
 }
 
@@ -2090,6 +2118,7 @@ function createPlaylistCard(playlist) {
   const watched = progressState.watchedCount;
   const episode = currentItem?.displayType === "episode" ? " · "+playlistItemLabel(currentItem) : "";
   card.className = "watch-card";
+  card.dataset.playlistId = playlist.id;
   card.type = "button";
   card.dataset.state = progressState.isComplete ? "done" : watched ? "started" : "new";
   card.innerHTML = `
@@ -2488,10 +2517,6 @@ function showPlaylistDetail(playlist) {
       <article class="playlist-detail-card" style="--detail-bg: url('${heroPoster}')">
         <div class="detail-backdrop"></div>
         <div class="playlist-detail-content">
-          <button id="playlistBackButton" class="detail-back-button" type="button">
-            ← Back to Playlists
-          </button>
-
           <header class="playlist-detail-header">
             <div class="playlist-detail-heading-copy">
               <p class="eyebrow">JFT Playlist</p>
@@ -2611,11 +2636,6 @@ function showPlaylistDetail(playlist) {
       items,
       progressState.watchedStates,
       renderDetail
-    );
-
-    byId("playlistBackButton").addEventListener(
-      "click",
-      showPlaylistLibrary
     );
 
     byId("playlistWatchedButton")?.addEventListener("click", () => {

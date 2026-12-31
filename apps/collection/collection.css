@@ -3045,3 +3045,31 @@ dialog.cover-wall {
 #gameGroups .shelf-card .wall-copy {max-width:69%}
 #gameGroups .shelf-card small {line-height:1.45}
 #gameFranchiseHeader p {color:var(--text-muted);font-size:.9rem;line-height:1.6;margin:.4rem 0 .9rem}
+
+/* Keep the last row and keyboard focus clear of the floating control. */
+.has-floating-back .collection-app {padding-bottom:calc(5.5rem + env(safe-area-inset-bottom,0px))}
+.has-floating-back main :focus {scroll-margin-bottom:calc(5.5rem + env(safe-area-inset-bottom,0px))}
+.has-floating-back .app-update-status {bottom:calc(5rem + env(safe-area-inset-bottom,0px))}
+#floatingBack:not([hidden]) {
+  position:fixed;
+  z-index:80;
+  left:calc(1rem + env(safe-area-inset-left,0px));
+  bottom:calc(1rem + env(safe-area-inset-bottom,0px));
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.4rem;
+  padding:0 1.12rem 0 .9rem;
+  min-height:48px;
+  border:1px solid #ffd3a3;
+  border-radius:2rem;
+  color:#251305;
+  background:linear-gradient(#ffcb94,#e79a57);
+  box-shadow:0 0 0 2px #190d07cc,0 5px 18px #0009;
+  font:750 1rem system-ui,sans-serif;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+#floatingBack:active {transform:scale(.96)}
+#floatingBack:focus-visible {outline:3px solid white;outline-offset:4px}
+.detail-actions:empty {display:none}
