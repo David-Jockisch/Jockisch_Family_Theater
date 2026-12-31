@@ -13,5 +13,5 @@ for(const e of F.entries){assert.ok(F.eras.some(era=>era.id===e.era));assert.ok(
 const pairs=new Set();for(const r of F.relationships){assert.ok(r.from!==r.to);assert.ok(F.entries.some(e=>e.id===r.from)&&F.entries.some(e=>e.id===r.to));const key=[r.from,r.to,r.type].join(':');assert.ok(!pairs.has(key));pairs.add(key);assert.ok(M.connections(F,r.from).some(x=>x.entry.id===r.to));assert.ok(M.connections(F,r.to).some(x=>x.entry.id===r.from));}
 assert.ok(M.connections(F,'g-fo').some(r=>r.entry.id==='g-survivor'&&r.type==='sequel'));
 assert.ok(M.connections(F,'ep1').some(r=>r.entry.id==='g-phantom'&&r.type==='adaptation'));
-assert.ok(!/localStorage|sessionStorage|importProgress|exportProgress|indexedDB/.test(fs.readFileSync(path.join(root,'app.js'),'utf8')));
+assert.ok(!/localStorage|sessionStorage|importProgress|exportProgress|indexedDB/.test(fs.readFileSync(path.join(root,'archive-ui.js'),'utf8')));
 console.log('All 111 title IDs, art, continuity groups, routes and '+F.relationships.length+' relationships passed; ownership matching and read-only checks passed.');
