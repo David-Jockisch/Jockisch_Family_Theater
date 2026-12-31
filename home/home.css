@@ -1,22 +1,7 @@
 :root{color-scheme:dark;--gold:#efb97c;--line:#ffffff1c;--muted:#c2b7a9;background:#100e0d;color:#fff7ec;font:16px system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box}
-body{margin:auto;max-width:1240px;padding:calc(16px + env(safe-area-inset-top)) max(5vw,16px) 90px;background:radial-gradient(ellipse at top,#37231666,transparent 54%)}
 a,button{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;border:0;background:none;padding:0;cursor:pointer}
-header,.brand,#status,.row,footer,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header{margin:4px 0 20px}
-.brand b{font:600 34px Georgia,serif;color:var(--gold);letter-spacing:-2px}
-.brand span,h3{font-weight:700;font-size:11px;letter-spacing:.17em;text-transform:uppercase}
-.brand span{padding-left:12px;border-left:1px solid #efb97c66;line-height:1.55;letter-spacing:.14em}
-#status{font-size:13px;padding:10px 12px;border-radius:40px;border:1px solid var(--line);gap:8px;background:#171512}
-#status i{width:8px;height:8px;border-radius:50%;background:var(--light,#dfaf72);box-shadow:0 0 12px var(--light,#dfaf72)}
-#status svg{display:block;width:17px;color:var(--muted)}
-h1,h2,strong{font-family:Georgia,'Times New Roman',serif;font-weight:400;margin:0}
-.launch a{position:relative;border-radius:18px;padding:21px 19px;background:linear-gradient(125deg,var(--tone,#422919),#191614 95%);border:1px solid #ffffff1f;transition:transform .2s}
-.launch a:after{content:'';width:9px;height:9px;border-top:1.6px solid currentColor;border-right:1.6px solid currentColor;transform:rotate(45deg);position:absolute;right:20px;top:23px;color:#fff8;font-size:19px}
-.launch svg{width:30px;color:var(--tint,var(--gold));margin-bottom:12px}
-.launch strong{display:block;font-size:clamp(22px,2.3vw,30px);letter-spacing:-.03em}
-.launch small{display:block;color:#dfd6cc;margin-top:4px;font-size:13px}
 h2{font-size:32px;letter-spacing:-.03em}
 h3{color:var(--muted);margin:0}
 .row{margin:22px 0 12px}
@@ -35,39 +20,48 @@ dialog a,dialog input{width:100%;margin-top:12px;border:1px solid #ffffff38}
 dialog input{background:#130f0d;font-size:16px;text-align:left}
 .gold{background:var(--gold);color:#22160e}
 .actions{margin-top:16px}
-@media(hover:hover){.launch a:hover{transform:translateY(-3px);border-color:var(--gold)}.shelf a:hover{color:var(--gold)}}
-@media(max-width:760px){
-.launch a{padding:15px;border-radius:15px}
-.launch small{font-size:12px}
-.launch svg{width:25px;margin-bottom:5px}
-.brand span{font-size:9px;letter-spacing:.12em}
-.brand{gap:8px}.brand span{padding-left:8px}.brand b{font-size:29px}
-#status{font-size:12px;padding:10px}
-h2{font-size:27px}
-.shelf{gap:10px;margin-right:-5vw;padding-right:5vw}
-.shelf a{flex-basis:32%;min-width:106px}
-header{margin-bottom:14px}
-}
-@media(max-width:370px){.launch a{padding:12px}.launch small{font-size:11px}h1{font-size:31px}}
-@media(prefers-reduced-motion:reduce){.launch a{transition:none}}
-
+body{max-width:1160px;margin:auto;min-height:100dvh;padding:calc(1rem + env(safe-area-inset-top)) 1.1rem 92px;background:radial-gradient(ellipse at top,#24190e 0%,#080808 70%)}
 [hidden]{display:none!important}
+.collection-header,.brand,.row,.actions{display:flex;align-items:center;gap:.8rem;justify-content:space-between}
+.collection-header{border-bottom:1px solid #ffffff20;padding:.25rem 0 .8rem}
+.brand-icon{width:3.25rem;height:3.25rem;border-radius:.9rem}
+.eyebrow,h3{display:block;color:#d5a16d;font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin:0 0 .3rem}
+.page-title,h2{display:block;font:normal 2rem/1 Georgia,serif;margin:0;color:#fff5df}
+#status{width:44px;height:44px;flex:none;border-radius:.9rem;border:1px solid #ffffff25;color:#e7bb8f;background:#12100e;display:grid;place-items:center}
+#status svg{display:block;width:22px}
+.home-shelves{display:grid;gap:1rem;padding:1rem 0}
+.shelves{padding-top:1.2rem;border-top:1px solid var(--line)}
+.shelves h2{font-size:1.7rem}
+.feature {position:relative;display:flex;align-items:center;width:100%;min-height:clamp(7rem,13vw,11rem);padding:1rem clamp(1rem,3vw,2.5rem);border:0;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#362012,#17110c 60%);text-align:left;cursor:pointer}
+.wall-art {display:flex;position:absolute;inset:-12% -2% -12% auto;transform:skewX(-9deg);width:65%;gap:3px;z-index:-2}
+.wall-art img {min-width:0;flex:1;object-fit:cover}
+.feature:before {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#29190f 1%,#24160ef5 36%,#21140cce 46%,transparent 73%),linear-gradient(0deg,#08040177,transparent 58%);z-index:-1}
+.feature:hover .wall-art {filter:brightness(1.17)}
+.wall-copy {display:grid;gap:.26rem;text-shadow:0 1px 5px #140900}
+.wall-copy strong {font:700 clamp(1.25rem,3vw,2.25rem)/1.2 Georgia,serif;letter-spacing:-.025em;color:#fff5df}
+.wall-copy strong span,.wall-kicker {color:#efb378}
+.wall-kicker {font-size:.66rem;letter-spacing:.16em;font-weight:800;text-transform:uppercase}
+.wall-copy small {color:#e1cbb7;font-size:.81rem}
+.home-shelves .feature,.watch-card {border:1px solid #593c25;border-radius:1rem;overflow:hidden}
+.home-shelves .feature {min-height:clamp(7.3rem,15vw,13.5rem)}
+.home-shelves .wall-art img:nth-child(n+4),.watch-card .wall-art img:nth-child(n+4) {display:none}
+.feature:focus-visible,.watch-card:focus-visible {outline:2px solid #efb378;outline-offset:-3px}
 
-/* Full-width launch cards */
-.launch{display:grid;gap:12px;margin:16px 0 28px}
-.launch a{isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;min-height:clamp(112px,13vw,148px);padding:14px 5%;text-shadow:0 1px 5px #0008}
-.launch [data-app=booth]{--tone:#392322;--tint:#ffb89e;--photo:url(booth.svg)}
-.launch [data-app=importer]{--tone:#16342f;--tint:#a3e5cf;--photo:url(importer.svg)}
-.launch [data-app=worlds]{--tone:#202538;--tint:#bfcdff;--photo:url(../apps/worlds/star-wars/art/ep4.webp)}
-.launch a:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--tone,#362314) 4%,transparent 82%,#110e0d77),var(--photo,none) right 32%/73% auto no-repeat;opacity:.69}
-.launch [data-app=worlds]:before{background:linear-gradient(90deg,#202538 18%,#191c2c22 72%,#0b090a99),linear-gradient(100deg,transparent 55%,#131426 75%,transparent 85%),var(--photo) 54% 34%/45% auto no-repeat,url(../apps/worlds/batman/art/reeves.jpg) right 27%/36% auto no-repeat}
-#covers{position:absolute;z-index:-2;display:grid;grid-template-columns:repeat(5,1fr);width:76%;right:-4%;top:50%;gap:5px;transform:translateY(-50%) rotate(-10deg);opacity:.7}
-#covers img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:4px}
-.launch a:after{top:calc(50% - 5px);color:#fff}
-.launch svg{display:block;margin-bottom:6px;width:24px}
-.launch strong{font-size:clamp(24px,3vw,34px)}
-.launch small{font-size:13px;color:#f4e9df}
-@media(max-width:760px){.launch{gap:10px;margin:12px 0 23px}.launch a:before{background-size:auto,85% auto}.launch [data-app=worlds]:before{background-size:auto,auto,50% auto,38% auto}.launch a{padding:13px 17px}.launch svg{width:21px}}
-@media(max-width:365px){header{gap:4px}.brand span{font-size:8px}#status{padding:8px;gap:4px;font-size:11px}}
-#covers,.launch a:before{mask-image:linear-gradient(90deg,transparent 0%,#000 55%)}
-.launch [data-app=worlds]:before{mask-image:linear-gradient(90deg,transparent 30%,#000 64%)}
+[data-app=booth] .wall-art img{object-position:50% 76%}
+[data-app=importer] .wall-art{inset:-3% -2% -3% auto;gap:5px;align-items:center}
+[data-app=importer] .wall-art img{height:93%;border:3px solid #16191f;border-top:9px solid #15264a;border-radius:5px;box-shadow:-4px 4px 7px #000b}
+[data-app=importer] .wall-art img:last-child{border-top-color:#27512a}
+@media(max-width:760px){
+ body{padding-inline:4vw}
+ .collection-header{padding:.15rem 0 .65rem}
+ .brand-icon{width:2.7rem;height:2.7rem}
+ .eyebrow{font-size:clamp(.51rem,2.45vw,.68rem);letter-spacing:.13em}
+ .page-title{font-size:1.55rem}
+ .home-shelves{gap:.8rem;padding:.8rem 0}
+ .wall-art{width:62%}
+ .home-shelves .wall-copy strong{font-size:clamp(1.3rem,6.8vw,1.65rem)}
+ .wall-copy small{font-size:.76rem}
+ .wall-kicker{font-size:clamp(.51rem,2.5vw,.66rem)}
+ .shelf{gap:10px;margin-right:-4vw;padding-right:4vw}
+ .shelf a{flex-basis:32%;min-width:106px}
+}

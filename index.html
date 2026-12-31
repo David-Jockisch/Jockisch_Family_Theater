@@ -9,20 +9,35 @@
 <link rel="manifest" href="./home.webmanifest">
 <link rel="apple-touch-icon" href="./apps/collection/icons/icon-192.png">
 <link rel="icon" href="./apps/collection/icons/icon-192.png">
-<link rel="stylesheet" href="./home/home.css">
+<link rel="stylesheet" href="./home/home.css?v=3">
 <title>JFT Home · Jockisch Family Theater</title>
 </head>
 <body>
-<header>
-  <a class="brand" href="./" aria-label="JFT Home"><b>JFT</b><span>Jockisch<br>Family Theater</span></a>
-  <button id="status" aria-label="Connection settings" title="Theater connection settings" aria-haspopup="dialog"><i></i><span>Checking</span><span data-icon="gear"></span></button>
+<header class="collection-header">
+  <a class="brand" href="./" aria-label="JFT Home">
+    <img class="brand-icon" src="./apps/collection/icons/icon-192.png" alt="">
+    <span><span class="eyebrow">Jockisch Family Theater</span><span class="page-title">Home</span></span>
+  </a>
+  <button id="status" aria-label="Connection settings" title="Connection settings" aria-haspopup="dialog"><span data-icon="gear">⚙</span></button>
 </header>
 <main>
-  <section class="launch" aria-label="Applications">
-    <a data-app="collection" href="./apps/collection/"><span id="covers" aria-hidden="true"></span><span data-icon="collection"></span><strong>Collections</strong><small>Movies &amp; video games</small></a>
-    <a data-app="booth" href="./apps/booth/"><span data-icon="booth"></span><strong>The Booth</strong><small>Run a presentation</small></a>
-    <a data-app="importer" href="./mobile-importer/"><span data-icon="importer"></span><strong>Importer</strong><small>Add movies &amp; games</small></a>
-    <a data-app="worlds" href="./apps/worlds/"><span data-icon="worlds"></span><strong>JFT Worlds</strong><small>Star Wars &amp; Batman</small></a>
+  <section class="launch home-shelves" aria-label="Applications">
+    <a class="feature" data-app="collection" href="./apps/collection/">
+      <span class="wall-art" aria-hidden="true"><img src="./assets/posters/movies/dune-part-two.jpg" alt=""><img src="./apps/worlds/batman/art/arknight.jpg" alt=""><img src="./assets/posters/movies/back-to-the-future/back-to-the-future.jpg" alt=""></span>
+      <span class="wall-copy"><span class="wall-kicker">Your library</span><strong>Collections <span aria-hidden="true">→</span></strong><small>Movies &amp; games</small></span>
+    </a>
+    <a class="feature" data-app="worlds" href="./apps/worlds/">
+      <span class="wall-art" aria-hidden="true"><img src="./apps/worlds/batman/art/city.jpg" alt=""><img src="./apps/worlds/star-wars/art/ep4.webp" alt=""><img src="./apps/worlds/batman/art/reeves.jpg" alt=""></span>
+      <span class="wall-copy"><span class="wall-kicker">Explore franchises</span><strong>Worlds <span aria-hidden="true">→</span></strong><small>Star Wars &amp; Batman</small></span>
+    </a>
+    <a class="feature" data-app="booth" href="./apps/booth/">
+      <span class="wall-art" aria-hidden="true"><img src="./home/cinema.jpg" alt=""></span>
+      <span class="wall-copy"><span class="wall-kicker">Theater control</span><strong>The Booth <span aria-hidden="true">→</span></strong><small>Run a presentation</small></span>
+    </a>
+    <a class="feature" data-app="importer" href="./mobile-importer/">
+      <span class="wall-art" aria-hidden="true"><img src="./assets/posters/movies/interstellar.jpg" alt=""><img src="./assets/posters/movies/jurassic-park/jurassic-park.jpg" alt=""><img src="./apps/worlds/batman/art/asylum.jpg" alt=""></span>
+      <span class="wall-copy"><span class="wall-kicker">Library management</span><strong>Importer <span aria-hidden="true">→</span></strong><small>Add movies &amp; games</small></span>
+    </a>
   </section>
   <section class="shelves"><h2>Recently added</h2>
     <div class="row"><h3>Movies</h3><a href="./apps/collection/?view=movies">All movies ›</a></div>
@@ -34,7 +49,7 @@
 <dialog id="connections">
   <form id="setup">
     <h2>Connections</h2>
-    <p id="notice"></p>
+    <p id="notice" role="status"></p>
     <a class="outline" id="localHome" hidden>Open Home on the theater server ›</a>
     <label>Theater server<input id="theaterURL" type="url" placeholder="http://192.168.1.20:3000"></label>
     <p>Enter your theater server address and port to use The Booth and Importer on home Wi-Fi. This address stays on this device.</p>
@@ -43,5 +58,5 @@
   </form>
 </dialog>
 <script defer src="./library/movies/movie-library.js"></script>
-<script type="module" src="./home/home.js"></script>
+<script type="module" src="./home/home.js?v=3"></script>
 </body></html>
