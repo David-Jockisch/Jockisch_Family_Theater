@@ -1,3 +1,5 @@
+import { buildShelves, movieForDisplay } from "../../collection/movie-shelves.js";
+
 const app = document.getElementById("app");
 
 const movieRows = document.getElementById("movieRows");
@@ -27,17 +29,7 @@ function assetPath(path) {
   return path || "";
 }
 
-function forceScrollTop() {
-  window.scrollTo(0, 0);
-
-  requestAnimationFrame(() => {
-    window.scrollTo(0, 0);
-
-    setTimeout(() => {
-      window.scrollTo(0, 0);
-    }, 60);
-  });
-}
+let libraryPlace = null;
 
 function showView(targetView, direction = "right") {
   [
@@ -71,24 +63,12 @@ function showView(targetView, direction = "right") {
     app.classList.add("immersive");
   }
 
-  forceScrollTop();
-}
-
-function groupMoviesByCollection(movies) {
-  return movies.reduce((groups, movie) => {
-    const collection =
-      movie.boothGroup ||
-      movie.collection ||
-      "Other";
-
-    if (!groups[collection]) {
-      groups[collection] = [];
-    }
-
-    groups[collection].push(movie);
-
-    return groups;
-  }, {});
+  if (targetView === libraryView && libraryPlace) {
+    libraryPlace.button.focus({preventScroll:true});
+    window.scrollTo(0,libraryPlace.scroll);
+  } else {
+    window.scrollTo(0,0);
+  }
 }
 
 function groupGamesByPlatform(games) {
@@ -105,71 +85,112 @@ function groupGamesByPlatform(games) {
   }, {});
 }
 
-function renderLibrary() {
-  const grouped = groupMoviesByCollection(movieLibrary);
-  const collections = Object.keys(grouped).sort();
-
-  movieRows.innerHTML = "";
-
-  collections.forEach(collection => {
-    const row = document.createElement("section");
-    row.className = "collection-row";
-
-    const title = document.createElement("h2");
-    title.className = "collection-title";
-    title.textContent = collection;
-
-    const strip = document.createElement("div");
-    strip.className = "poster-strip";
-
-    const moviesInCollection = grouped[collection].sort(
-      (a, b) =>
-        Number(a.year || 0) - Number(b.year || 0)
-    );
-
-    const isSingleMovieCollection =
-      moviesInCollection.length === 1;
-
-    moviesInCollection.forEach(movie => {
-      const tile = document.createElement("button");
-
-      tile.className = isSingleMovieCollection
-        ? "movie-tile single-movie-tile"
-        : "movie-tile";
-
-      tile.innerHTML = `
-        <img
-          src="${assetPath(movie.poster)}"
-          alt="${movie.title}"
-        >
-
-        ${
-          isSingleMovieCollection
-            ? ""
-            : `
-              <div class="movie-tile-title">
-                ${movie.title}
-              </div>
-            `
-        }
-      `;
-
-      tile.addEventListener("click", () => {
-        if (movie.id === "games-library") {
-          showGameLibrary();
-        } else {
-          showMovieDetail(movie);
-        }
-      });
-
-      strip.appendChild(tile);
-    });
-
-    row.appendChild(title);
-    row.appendChild(strip);
-    movieRows.appendChild(row);
-  });
+const search = document.getElementById("movieSearch");
+const jump = document.getElementById("shelfJump");
+const total = document.getElementById("movieTotal");
+const gamesButton = document.getElementById("openGames");
+const movies = movieLibrary.filter(movie => movie.id !== "games-library");
+const original = new Map(movies.map(movie => [movie.id, movie]));
+const shelves = buildShelves(movies.map(movieForDisplay)).franchises;
+const grouped = new Set(shelves.flatMap(group => group.movies.map(movie => movie.id)));
+const singles = movies.filter(movie => !grouped.has(movie.id))
+  .sort((a,b) => a.title.localeCompare(b.title, undefined, {numeric:true}));
+for (const shelf of shelves) {
+  shelf.movies.sort((a,b) => (Number(a.year)||Infinity) - (Number(b.year)||Infinity));
 }
+if (singles.length) shelves.push({name:"Standalone movies", movies:singles});
+
+function searchable(value) {
+  return value.normalize("NFD").toLowerCase().replace(/[’']/g,"")
+    .replace(/[^a-z0-9]+/g," ").trim();
+}
+
+function rememberPlace(button) {
+  libraryPlace = {button, scroll:window.scrollY};
+}
+
+function posterButton(movie) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "shelf-case";
+  const caption = [movie.title, movie.year, movie.edition].filter(Boolean).join(" · ");
+  button.title = caption;
+  button.setAttribute("aria-label", caption);
+  const image = new Image();
+  image.loading = "lazy";
+  image.alt = "";
+  image.onerror = () => image.remove();
+  image.src = assetPath(movie.poster);
+  const title = document.createElement("span");
+  title.textContent = movie.title;
+  button.append(image,title);
+  button.onclick = () => {
+    rememberPlace(button);
+    showMovieDetail(original.get(movie.id));
+  };
+  return button;
+}
+
+// Keep the same image elements while filtering, including any missing-art fallback.
+const sections = shelves.map(({name,movies},index) => {
+  const section = document.createElement("section");
+  section.className = "film-shelf";
+  section.id = "shelf-"+index;
+  const heading = document.createElement("h2");
+  heading.tabIndex = -1;
+  heading.textContent = name;
+  const count = document.createElement("small");
+  heading.append(count);
+  const grid = document.createElement("div");
+  grid.className = "case-grid";
+  const cases = movies.map(movie => {
+    const button = posterButton(movie);
+    grid.append(button);
+    return {button, text:searchable([name,movie.title,movie.year,movie.collection,
+      movie.franchise,movie.boothGroup,movie.edition].join(" "))};
+  });
+  section.append(heading,grid);
+  movieRows.append(section);
+  return {name,section,heading,count,cases};
+});
+
+function filterWall() {
+  const terms = searchable(search.value).split(" ").filter(Boolean);
+  jump.options.length = 1;
+  let found = 0;
+  for (const {name,section,count,cases} of sections) {
+    let size = 0;
+    for (const {button,text} of cases) {
+      button.hidden = !terms.every(term => text.includes(term));
+      if (!button.hidden) size++;
+    }
+    section.hidden = !size;
+    if (!size) continue;
+    section.style.setProperty("--size",Math.max(2,size));
+    count.textContent = size;
+    jump.add(new Option(name+" ("+size+")",section.id));
+    found += size;
+  }
+  jump.disabled = !found;
+  total.textContent = found ? found+" "+(found===1?"title":"titles") : "No matches. Try another title or franchise.";
+}
+
+search.oninput = () => {
+  filterWall();
+  window.scrollTo(0,0);
+};
+jump.onchange = () => {
+  const target = document.getElementById(jump.value);
+  if (!target) return;
+  jump.selectedIndex = 0;
+  target.querySelector("h2").focus({preventScroll:true});
+  target.scrollIntoView({block:"start"});
+};
+gamesButton.onclick = () => {
+  rememberPlace(gamesButton);
+  showGameLibrary();
+};
+filterWall();
 
 function showGameLibrary() {
   renderGameLibrary();
@@ -791,5 +812,3 @@ function enableDragScroll() {
   });
 }
 
-renderLibrary();
-enableDragScroll();

@@ -37,6 +37,14 @@
     <!-- ========================= -->
 
     <section id="libraryView" class="view active">
+        <div class="shelf-tools">
+            <input type="search" id="movieSearch" aria-label="Search titles and franchises" placeholder="Search movies" autocomplete="off">
+            <select id="shelfJump" aria-label="Jump to a shelf">
+                <option value="" disabled selected>Jump to…</option>
+            </select>
+            <button id="openGames" type="button">Games</button>
+        </div>
+        <p id="movieTotal" role="status"></p>
         <div id="movieRows"></div>
     </section>
 
@@ -84,7 +92,7 @@
 <script src="/library/demos/demo-library.js"></script>
 
 <!-- Projection Booth -->
-<script src="./js/booth.js"></script>
+<script type="module" src="./js/booth.js"></script>
 
 </body>
 </html>
