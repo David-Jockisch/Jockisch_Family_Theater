@@ -1,6 +1,6 @@
 # JFT Archives — Star Wars
 
-Read-only franchise companion. This build contains 111 preserved entries, original art and lore, curated media relationships, four browsing modes, a poster grid and horizontal rails, and individual linkable title pages. It does not track viewing, playing, notes, personal progress, or manually editable ownership. No server, Firebase, login or database is used. Old progress data is neither accessed nor deleted.
+Read-only franchise companion. This build contains 111 preserved entries, original art and lore, curated media relationships, four browsing modes (secondary modes and filters behind Options), a connected vertical timeline with compact title cards, and individual linkable title pages. It does not track viewing, playing, notes, personal progress, or manually editable ownership. No server, Firebase, login or database is used. Old progress data is neither accessed nor deleted.
 
 ## Integration and expansion
 - Serve the contents of `dist` at `apps/timelines/` in JFT. The folder name is retained for compatibility with the earlier feature branch.
