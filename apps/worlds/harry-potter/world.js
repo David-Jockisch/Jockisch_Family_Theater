@@ -57,33 +57,19 @@ const groups=[
  ['Fantastic Beasts','Meet Newt Scamander and a younger Dumbledore decades before Harry arrives.',[0,1,2]]
 ];
 const choices={games:['Games','Explore an earlier Hogwarts, replay the films together or take to the pitch.',[11,12,13,14]],more:['TV & extras','The HBO adaptation starts a separate story. Save the reunion for after the eighth movie.',[15,16]]};
-let tab='films',sequence=[],watched=new Set(),saved=true;
-const key='jft.worlds.potter.v1';
-try{
- const data=JSON.parse(localStorage.getItem(key)||'{}');
- watched=new Set(ids.filter(id=>data.watched?.includes(id)));
- if(data.order==='story')$('order').value='story';
-}catch{saved=false}
-function save(){
- try{localStorage.setItem(key,JSON.stringify({watched:[...watched],order:$('order').value}))}catch{saved=false}
-}
+let tab=location.hash==='#deep-dive'?'dive':'films',sequence=[];
 function draw(){
  const chapters=$('order').value==='release'?groups:groups.slice().reverse();
  sequence=chapters.flatMap(group=>group[2]);
- const next=sequence.find(i=>!watched.has(ids[i]));
- $('start').textContent=next===undefined?'Revisit the films →':watched.size?'Continue →':'Begin the journey →';
- $('start').onclick=()=>openItem(next??sequence[0]);
- $('invitation').textContent=next===undefined?'All eleven films watched. Choose a favorite to revisit.':
- watched.size?'Up next · '+films[next].title:next===3?'Discover Hogwarts with Harry, then go back in time with Newt Scamander.':'Begin in 1926 New York with Newt Scamander, then follow Harry to Hogwarts.';
  $('options').hidden=tab!=='films';
- $('progress').textContent=watched.size+' / 11 watched'+(saved?'':' · Session only');
  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
+ if(tab==='dive')return renderDive();
  $('shelves').innerHTML=(tab==='films'?chapters:[choices[tab]]).map(([title,desc,list])=>`
  <section class="shelf"><div class="heading"><h2>${title}</h2><span>${list.length} ${tab==='films'?'films':'titles'}</span></div>
  <p>${desc}</p><div class="${tab==='films'?'cards':'extras'}">${list.map(i=>{
  const m=items[i];
- return m.art?`<button class="card" data-id="${i}" aria-label="${escapeText(m.title)}${watched.has(ids[i])?', watched':''}">
- <span class="cover"><img src="${escapeText(m.art)}" alt=""><i>${String(sequence.indexOf(i)+1).padStart(2,'0')}</i>${watched.has(ids[i])?'<i class="seen">✓</i>':''}</span>
+ return m.art?`<button class="card" data-id="${i}" aria-label="${escapeText(m.title)}">
+ <span class="cover"><img src="${escapeText(m.art)}" alt=""><i>${String(sequence.indexOf(i)+1).padStart(2,'0')}</i></span>
  <b>${escapeText(m.short)}</b><span class="caption">${m.year} · ${m.era.split(' · ')[0]}</span></button>`:
  `<button class="side" data-id="${i}"><small>${m.era}</small><h3>${m.title}</h3><p>${m.description}</p><strong>Connected stories →</strong></button>`;
  }).join('')}</div></section>`).join('');
@@ -97,15 +83,9 @@ function openItem(i){
  $('details').innerHTML=`<div class="top">${m.art?'<img alt="" src="'+escapeText(m.art)+'">':''}
  <div><small>${m.era}</small><h2 id="title">${escapeText(m.title)}</h2><div class="meta">${m.meta||''}</div></div></div>
  <p>${m.description}</p><small>Where it fits</small><p>${m.context}</p>
- ${m.art?'<button id="mark" class="action">'+(watched.has(ids[i])?'✓ Watched · Undo':'Mark watched')+'</button>':''}
+ <section class="inside"><small>Deep Dive · External links</small>${resources.filter(r=>r.for.includes(i)).map(r=>resourceLink(r)).join('')}</section>
  <div><small>Connected stories</small>${related}</div>
  ${m.art?`<div class="controls"><button data-id="${sequence[pos-1]}" ${pos===0?'disabled':''}>← Previous</button><span>${pos+1} / 11</span><button data-id="${sequence[pos+1]}" ${pos===10?'disabled':''}>Next film →</button></div>`:''}`;
- if(m.art)$('mark').onclick=()=>{
- const id=ids[i];
- if(watched.has(id))watched.delete(id);else watched.add(id);
- save();draw();
- $('mark').textContent=watched.has(id)?'✓ Watched · Undo':'Mark watched';
- };
  if(!dialog.open)dialog.showModal();
  dialog.querySelector('form button').focus({preventScroll:true});
  dialog.scrollTop=0;
@@ -119,5 +99,85 @@ document.addEventListener('click',e=>{
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
  }
 });
-$('order').onchange=()=>{save();draw()};
+$('order').onchange=draw;
+$('start').onclick=()=>{
+ tab='dive';draw();
+ $('shelves').focus({preventScroll:true});
+ document.querySelector('nav').scrollIntoView();
+};
+
+// Each destination is tied to one or more catalog entries, including games and TV.
+const lex='Harry Potter Lexicon · Fan guide',studio='Warner Bros. Studio Tour · Official',wiki='Wikipedia · Community',official='HarryPotter.com · Official';
+const resources=[];
+function source(url,category,by,title,desc,targets,art){
+ resources.push({url,category,by,title,desc,for:targets,art});
+}
+source("https://www.hp-lexicon.org/place/atlas-wizarding-world/atlas-of-hogwarts/",'Maps & lore',lex,'Atlas of Hogwarts','Explore fan-drawn maps of the grounds and compare the castle floor by floor.',[3,5,11,12,15],3);
+source("https://www.wbstudiotour.co.uk/the-experience/explore-the-tour/sets/the-great-hall/",'Behind the scenes',studio,'Inside the Great Hall','See how the filmmakers handled floating candles and built a floor that lasted for years.',[3,6,10,16],6);
+source("https://www.hp-lexicon.org/character/lupin-family/remus-lupin/",'Characters',lex,'The life of Remus Lupin','Follow the professor from his school days with the Marauders to his return as a teacher.',[5,7,10],5);
+source("https://www.hp-lexicon.org/thing/marauders-map/",'Maps & lore',lex,'The Marauder’s Map','Trace the map’s makers and its path into Harry’s hands.',[5,6,12]);
+source("https://www.wbstudiotour.co.uk/the-experience/explore-the-tour/art-department/",'Behind the scenes',studio,'Designing Hogwarts','Explore concept art, architectural drawings and the castle model used in filming.',[3,4,5,16]);
+source("https://www.wbstudiotour.co.uk/the-experience/explore-the-tour/creature-effects/",'Behind the scenes',studio,'Creature workshop','See how artists turned designs into creatures for the screen.',[4,5,6,16]);
+source("https://www.harrypotter.com/features/everything-you-need-to-know-about-the-room-of-requirement",'Maps & lore',official,'The Room of Requirement','Revisit the room’s many uses, including details from the books.',[7,8,10,11,13]);
+source("https://www.harrypotter.com/features/look-after-magical-creatures-in-the-hogwarts-legacy-vivarium",'Games',official,'Inside the Vivarium','Discover the space for magical beasts tucked inside the Room of Requirement in Hogwarts Legacy.',[0,11]);
+source("https://www.hogwartslegacy.com/en-us/faq",'Games','Hogwarts Legacy · Official','Hogwarts Legacy FAQ','Find out how the game fits into the Wizarding World and what you can do as a student.',[11]);
+source("https://store.steampowered.com/app/2950340/LEGO_Harry_Potter_Collection/",'Games','Steam · Game listing','LEGO Harry Potter Collection','Browse screenshots, trailers and player reviews for both halves of the LEGO story.',[12,13]);
+source("https://www.hp-lexicon.org/character/scamander-family/newt-scamander/",'Characters',lex,'Newt Scamander','Follow the magizoologist’s travels and the origins of his famous textbook.',[0,1,2]);
+source("https://www.hp-lexicon.org/character/dumbledore-family/albus-dumbledore/",'Characters',lex,'Albus Dumbledore','Trace his family, friendships and career across generations.',[1,2,3,8]);
+source("https://www.hp-lexicon.org/character/snape-family/severus-snape/",'Characters',lex,'Severus Snape','Explore the Potions master’s history and loyalties. Reveals the ending.',[4,8,10]);
+source("https://www.hp-lexicon.org/character/potter-family/harry-potter/",'Characters',lex,'Harry Potter','Explore Harry’s family tree and life beyond his first year. Contains full-series spoilers.',[3,9,15]);
+source("https://www.hp-lexicon.org/creature/reptiles-and-amphibians/snake/basilisk/",'Maps & lore',lex,'The Basilisk','Look up the creature’s abilities and its connection to the Chamber of Secrets.',[4]);
+source("https://www.hp-lexicon.org/thing/quidditch/",'Maps & lore',lex,'A guide to Quidditch','Learn the positions and history of the sport in the books. Game rules can differ.',[3,6,14]);
+source("https://www.hp-lexicon.org/thing/horcrux/",'Maps & lore',lex,'Horcruxes','Explore the magical objects at the center of the final films. Major spoilers.',[8,9,10,13]);
+source("https://www.hp-lexicon.org/thing/deathly-hallows/",'Maps & lore',lex,'The Deathly Hallows','Follow the three objects from a wizarding tale into Harry’s story. Major spoilers.',[9,10]);
+source("https://en.wikipedia.org/wiki/Harry_Potter_(film_series)",'Wiki',wiki,'The eight-film series','Browse the production history, cast and references for the original films.',[3,10,16]);
+source("https://en.wikipedia.org/wiki/Harry_Potter_and_the_Prisoner_of_Azkaban_(film)",'Wiki',wiki,'Making Prisoner of Azkaban','Read about the change of director, locations and visual effects.',[5]);
+source("https://en.wikipedia.org/wiki/Harry_Potter_20th_Anniversary:_Return_to_Hogwarts",'Wiki',wiki,'Return to Hogwarts','Explore the reunion special’s participants and production credits.',[16]);
+source("https://www.pluggedin.com/movie-reviews/harrypotterandtheprisonerofazkaban/",'Reviews','Plugged In · Family review','Prisoner of Azkaban: family review','Read a Christian perspective on the story and its content before family movie night.',[5]);
+const reviewUrls=[
+  "https://www.rottentomatoes.com/m/fantastic_beasts_and_where_to_find_them",
+  "https://www.rottentomatoes.com/m/fantastic_beasts_the_crimes_of_grindelwald",
+  "https://www.rottentomatoes.com/m/fantastic_beasts_the_secrets_of_dumbledore",
+  "https://www.rottentomatoes.com/m/harry_potter_and_the_sorcerers_stone",
+  "https://www.rottentomatoes.com/m/harry_potter_and_the_chamber_of_secrets",
+  "https://www.rottentomatoes.com/m/harry_potter_and_the_prisoner_of_azkaban",
+  "https://www.rottentomatoes.com/m/harry_potter_and_the_goblet_of_fire",
+  "https://www.rottentomatoes.com/m/harry_potter_and_the_order_of_the_phoenix",
+  "https://www.rottentomatoes.com/m/harry_potter_and_the_half_blood_prince",
+  "https://www.rottentomatoes.com/m/harry_potter_and_the_deathly_hallows_part_1",
+  "https://www.rottentomatoes.com/m/harry_potter_and_the_deathly_hallows_part_2"
+];
+reviewUrls.forEach((url,i)=>source(url,'Reviews','Rotten Tomatoes · Film reviews',films[i].title,'Compare critics’ reviews and audience reactions to the '+films[i].year+' film.',[i]));
+
+function resourceLink(r,full=false){
+ const image=full&&r.art!=null?'<img alt="" src="'+escapeText(r.art===3?'lake.webp':films[r.art].art)+'">':'';
+ return `<a class="resource" target="_blank" rel="noopener noreferrer" href="${escapeText(r.url)}">${image}
+ <span class="copy">${full?'<small>'+escapeText(r.category)+'</small>':''}<b>${escapeText(r.title)}</b>
+ <span class="desc">${escapeText(r.desc)}</span><span class="by">${escapeText(r.by)}</span></span></a>`;
+}
+let category='All topics',query='';
+function renderDive(){
+ const topics=['All topics',...new Set(resources.map(r=>r.category))];
+ $('shelves').innerHTML=`<section class="shelf"><h2>Deep Dive</h2>
+ <p>Explore official features, fan guides and reviews. Links open in a new tab and may contain spoilers.</p>
+ <div class="dive-tools"><input type="search" id="find" placeholder="Search by title, topic or site" aria-label="Search Deep Dive">
+ <select id="topic" aria-label="Filter resources by topic">${topics.map(t=>'<option>'+escapeText(t)+'</option>').join('')}</select></div>
+ <div id="found" role="status"></div><div id="results" class="sources"></div></section>`;
+ $('find').value=query;
+ $('topic').value=category;
+ $('find').oninput=()=>{query=$('find').value;filterSources()};
+ $('topic').onchange=()=>{category=$('topic').value;filterSources()};
+ filterSources();
+}
+function filterSources(){
+ const clean=s=>s.toLowerCase().replace(/[’']/g,'');
+ const words=clean(query).trim().split(/\s+/);
+ const list=resources.filter(r=>{
+  const data=clean([r.title,r.desc,r.by,r.category,...r.for.map(i=>items[i].title)].join(' '));
+  return (category==='All topics'||category===r.category)&&words.every(w=>data.includes(w));
+ });
+ $('found').textContent=list.length?list.length+(list.length===1?' resource':' resources'):'No matches. Try a different topic or a shorter search.';
+ $('results').innerHTML=list.map(r=>resourceLink(r,true)).join('');
+}
 draw();
+if(tab==='dive')document.querySelector('nav').scrollIntoView();

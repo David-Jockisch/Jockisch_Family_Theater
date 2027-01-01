@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#08131a">
 <title>Harry Potter · JFT Worlds</title>
 <link rel="stylesheet" href="../shell.css?v=1">
-<link rel="stylesheet" href="world.css">
+<link rel="stylesheet" href="world.css?v=2">
 </head><body class="world-page">
 <header class="world-header">
   <a class="world-logo" href="../../../index.html" aria-label="JFT Home">
@@ -19,24 +19,25 @@
     <div class="intro">
       <small>✦ &nbsp; The Wizarding World</small>
       <h1>Harry Potter</h1>
-      <p id="invitation">Start with Harry’s first letter from Hogwarts or travel back to Newt Scamander’s New York.</p>
-      <button id="start">Begin the journey →</button>
+      <p id="invitation">Find your way around Hogwarts, step inside the film sets or follow the trail of a favorite character.</p>
+      <button id="start">Open Deep Dive ↓</button>
     </div>
   </section>
   <nav aria-label="Explore the Wizarding World">
     <button data-tab="films" aria-pressed="true">Films</button>
     <button data-tab="games" aria-pressed="false">Games</button>
     <button data-tab="more" aria-pressed="false">TV &amp; extras</button>
+    <button data-tab="dive" aria-pressed="false">Deep Dive</button>
   </nav>
   <div id="options">
     <div><label for="order">Viewing order</label>
     <select id="order"><option value="release">Release order</option><option value="story">Story order</option></select></div>
-    <span id="progress" aria-live="polite"></span>
+
   </div>
-  <div id="shelves"></div>
+  <div id="shelves" tabindex="-1"></div>
 </main>
 <a class="world-back" href="../index.html" aria-label="Back to JFT Worlds">← Back</a>
 <dialog aria-labelledby="title"><form method="dialog"><button aria-label="Close">×</button></form><div id="details"></div></dialog>
 <script src="../../../library/movies/movie-library.js"></script>
-<script src="world.js"></script>
+<script src="world.js?v=2"></script>
 </body></html>
