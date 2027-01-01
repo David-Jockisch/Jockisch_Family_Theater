@@ -1,4 +1,4 @@
-import { franchises as gameFranchises, key, year } from "./game-franchises.js";
+import { franchises as gameFranchises, key, year } from "./game-franchises.js?v=29";
 import { buildShelves, movieForDisplay } from "./movie-shelves.js";
 import { setupPC } from "./pc-library.js";
 import { createWall } from "./cover-wall.js";

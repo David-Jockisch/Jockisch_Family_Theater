@@ -1,4 +1,4 @@
-const CACHE_VERSION = "jft-collection-v28";
+const CACHE_VERSION = "jft-collection-v29";
 const APP_SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const IMAGE_CACHE = "jft-collection-v11-images";
 
@@ -6,10 +6,10 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./collection.css?v=28",
-  "./collection.js?v=28",
+  "./collection.js?v=29",
   "./hardware-0.webp", "./hardware-1.webp", "./hardware-2.webp",
   "./movie-shelves.js",
-  "./game-franchises.js",
+  "./game-franchises.js?v=29",
   "./cover-wall.js",
   "./pc-library.js",
   "./pc-catalog.js",
