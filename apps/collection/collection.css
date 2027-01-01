@@ -2879,7 +2879,7 @@ dialog.cover-wall {
 :is(#gameLibraryView,#movieLibraryView) .search-field {grid-column:1;margin:0;min-width:0}
 :is(#gameFiltersToggle,#movieFiltersToggle) {min-height:2.85rem;width:auto;padding:0 .9rem;font-size:.86rem}
 :is(#gameFilterOptions,#movieFilterOptions) {display:none;grid-column:1/-1}
-#gameFilterOptions.open {display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:.5rem;align-items:end}
+#gameFilterOptions.open {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:.5rem;align-items:end}
 .game-versions {margin:1rem 0;max-width:100%;color:var(--accent-light)}
 .game-versions select {min-width:0;width:100%;max-width:100%}
 @media(max-width:48rem){
@@ -2897,7 +2897,8 @@ dialog.cover-wall {
   .wall-art {width:62%}
   .wall-art img:nth-child(n+4) {display:none}
   #gameFilterOptions.open {grid-template-columns:repeat(2,minmax(0,1fr))}
-  #clearGameFiltersButton {grid-column:1/-1}
+  #gameFilterOptions .filter-field {min-width:0}
+  #clearGameFiltersButton {grid-column:auto}
 }
 
 /* Shared library shelves */

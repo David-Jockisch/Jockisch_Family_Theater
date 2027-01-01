@@ -59,7 +59,7 @@
 
   <link
     rel="stylesheet"
-    href="./collection.css"
+    href="./collection.css?v=28"
   >
 </head>
 
@@ -329,6 +329,15 @@
             <select id="gamePlatformFilter"><option value="">All Platforms</option></select>
           </label>
 
+          <label class="filter-field" for="gameOwnershipFilter">
+            <span>Ownership</span>
+            <select id="gameOwnershipFilter">
+              <option value="">All formats</option>
+              <option value="digital">Digital</option>
+              <option value="physical">Physical</option>
+            </select>
+          </label>
+
           <label class="filter-field" for="gameGenreFilter">
             <span>Genre</span>
             <select id="gameGenreFilter"><option value="">All Genres</option></select>
@@ -461,7 +470,7 @@
   <script src="../../library/movies/movie-library.js"></script>
   <script
     type="module"
-    src="./collection.js"
+    src="./collection.js?v=28"
   ></script>
   <dialog id="pcReview" aria-labelledby="pcHeading">
     <h2 id="pcHeading">PC library</h2>

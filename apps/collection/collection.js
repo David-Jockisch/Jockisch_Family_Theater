@@ -35,6 +35,7 @@ const gameGroups = byId("gameGroups");
 const gameDetail = byId("gameDetail");
 const gameEmptyState = byId("gameEmptyState");
 const gameSearch = byId("gameSearch");
+const gameOwnershipFilter = byId("gameOwnershipFilter");
 const gamePlatformFilter = byId("gamePlatformFilter");
 const gameGenreFilter = byId("gameGenreFilter");
 const allGamesViewButton = byId("allGamesViewButton");
@@ -225,6 +226,7 @@ function populateFilters() {
   const games = getCollectionGames();
   const platforms = sortPlatforms(uniqueSorted(games.map(game => game.platform)));
   fillSelect(gamePlatformFilter, platforms, "All Platforms", platform => platformNames[platform] || platform);
+  gamePlatformFilter.add(new Option("All PlayStation", "all-ps"), 1);
   fillSelect(gameGenreFilter, uniqueSorted(games.flatMap(game => valueList(game.genre))), "All Genres");
 
   fillSelect(
@@ -260,14 +262,26 @@ function getFilteredMovies() {
   return filtered.sort(compareTitles);
 }
 
+function matchesOwnership(game, format) {
+  if (!format) return true;
+  // Imported PC storefront entries use store names instead of format codes.
+  if (game.platform === "PC") return format === "digital";
+  return valueList(game.ownership).some(value => {
+    const code = value.toLowerCase();
+    return format === "physical" ? ["physical", "disc", "disk", "cartridge", "cart"].includes(code) : code === "digital";
+  });
+}
+
 function getFilteredGames(skipQuery = false) {
   const query = skipQuery ? "" : normalizeText(gameSearch.value);
   const platform = gamePlatformFilter.value;
   const genre = gameGenreFilter.value;
+  const format = gameOwnershipFilter?.value;
 
   const filtered = getCollectionGames().filter(game => {
     return (!query || gameSearchText(game).includes(query)) &&
-      (!platform || game.platform === platform) &&
+      (!platform || game.platform === platform || (platform === "all-ps" && /^ps/i.test(game.platform))) &&
+      matchesOwnership(game, format) &&
       (!genre || valueList(game.genre).includes(genre));
   });
 
@@ -284,6 +298,7 @@ function updateFilterCounts() {
 
   const gameCount = [
     gamePlatformFilter.value,
+    gameOwnershipFilter?.value,
     gameGenreFilter.value
   ].filter(Boolean).length;
 
@@ -795,7 +810,8 @@ function platformLabel(platform, count) {
 function renderAllGames(games) {
   const grid = document.createElement("div");
   grid.className = "game-grid all-games-grid";
-  if (gamePlatformFilter.value) {
+  const singlePlatform = !!gamePlatformFilter.value && gamePlatformFilter.value !== "all-ps";
+  if (singlePlatform) {
     grid.classList.add("filtered-platform");
     brandPlatform(grid, gamePlatformFilter.value);
     if (games.length) {
@@ -805,7 +821,7 @@ function renderAllGames(games) {
       grid.appendChild(bar);
     }
   }
-  games.forEach(game => grid.appendChild(createGameCard(game, !gamePlatformFilter.value)));
+  games.forEach(game => grid.appendChild(createGameCard(game, !singlePlatform)));
   gameGroups.appendChild(grid);
 }
 
@@ -902,11 +918,12 @@ function franchiseStats(games) {
 }
 
 function leaveFranchise() {
-  const {name,query,scroll,platform,genre} = openFranchise;
+  const {name,query,scroll,platform,genre,format} = openFranchise;
   openFranchise = null;
   gameSearch.value = query;
   gamePlatformFilter.value = platform;
   gameGenreFilter.value = genre;
+  if (gameOwnershipFilter) gameOwnershipFilter.value = format;
   renderGames();
   [...gameGroups.querySelectorAll(".shelf-card")].find(b=>b.dataset.name===name)?.focus({preventScroll:true});
   window.scrollTo(0,scroll);
@@ -952,7 +969,7 @@ function renderFranchises(filtered) {
     fillArt(card.firstElementChild,[sample[0],sample[Math.floor((sample.length-1)/2)],sample.at(-1),...visible]);
     card.onclick = () => {
       openFranchise = {name,scroll:window.scrollY,query:gameSearch.value,
-        platform:gamePlatformFilter.value,genre:gameGenreFilter.value};
+        platform:gamePlatformFilter.value,format:gameOwnershipFilter?.value,genre:gameGenreFilter.value};
       gameSearch.value = "";
       renderGames();
       franchiseHeader.querySelector("h2").focus({preventScroll:true});
@@ -976,7 +993,7 @@ function renderGames() {
   gameGroups.replaceChildren();
   franchiseHeader.hidden = true;
   if (browsing) return renderFranchises(games);
-  byId("gameResults").textContent = games.length.toLocaleString("en-US")+" games";
+  byId("gameResults").textContent = games.length.toLocaleString("en-US")+(games.length===1?" game":" games");
   if (gameViewMode === "platform") renderPlatformGames(games);
   else renderAllGames(games);
   gameEmptyState.hidden = games.length !== 0;
@@ -2475,6 +2492,7 @@ function clearGameFilters() {
   gameSearch.value = "";
   gamePlatformFilter.value = "";
   gameGenreFilter.value = "";
+  if (gameOwnershipFilter) gameOwnershipFilter.value = "";
   gameFilterOptions.classList.remove("open");
   gameFiltersToggle.setAttribute("aria-expanded", "false");
   renderGames();
@@ -2494,7 +2512,7 @@ wishlistPlatformFilter.addEventListener("change", renderWishlist);
 wishlistMoviesTabButton.addEventListener("click", () => setWishlistViewMode("movies"));
 wishlistGamesTabButton.addEventListener("click", () => setWishlistViewMode("games"));
 
-[gameSearch, gamePlatformFilter, gameGenreFilter]
+[gameSearch, gamePlatformFilter, gameGenreFilter, gameOwnershipFilter].filter(Boolean)
   .forEach(control => {
     control.addEventListener(
       control === gameSearch ? "input" : "change",
@@ -2578,6 +2596,15 @@ function openHomeLink() {
     const movie = getCollectionMovies().find(x => x.id === id);
     if (movie) showMovieDetail(movie);
   } else if (view === "games") {
+    if (!id && gameOwnershipFilter) {
+      const platform = params.get("platform"), format = params.get("ownership");
+      if (platform && Array.from(gamePlatformFilter.options).some(o=>o.value===platform)) gamePlatformFilter.value = platform;
+      if (["digital","physical"].includes(format)) gameOwnershipFilter.value = format;
+      if (gamePlatformFilter.value || gameOwnershipFilter.value) {
+        gameFilterOptions.classList.add("open");
+        gameFiltersToggle.setAttribute("aria-expanded","true");
+      }
+    }
     showGameLibrary();
     const game = getCollectionGames().find(x => x.id === id && x.platform === params.get("platform"));
     if (game) showGameDetail(game);
