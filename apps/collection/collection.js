@@ -41,10 +41,11 @@ const gamePlatformFilter = byId("gamePlatformFilter");
 const gameGenreFilter = byId("gameGenreFilter");
 const gameLengthFilter = byId("gameLengthFilter");
 const gameLengthSort = byId("gameLengthSort");
-for (const control of [gameLengthFilter,gameLengthSort]) {
-  control.closest("label").hidden = !hasPlaytimes;
+for (const control of [gameLengthFilter,gameLengthSort].filter(Boolean)) {
+  const label = control.closest("label");
+  if (label) label.hidden = !hasPlaytimes;
 }
-const sortByPlaytime = (a,b) => comparePlaytime(a,b,gameLengthSort.value,compareTitles);
+const sortByPlaytime = (a,b) => comparePlaytime(a,b,gameLengthSort?.value,compareTitles);
 const allGamesViewButton = byId("allGamesViewButton");
 const platformGamesViewButton = byId("platformGamesViewButton");
 
@@ -289,7 +290,7 @@ function getFilteredGames(skipQuery = false) {
     return (!query || gameSearchText(game).includes(query)) &&
       (!platform || game.platform === platform || (platform === "all-ps" && /^ps/i.test(game.platform))) &&
       matchesOwnership(game, format) &&
-      (!genre || valueList(game.genre).includes(genre)) && matchesLength(game,gameLengthFilter.value);
+      (!genre || valueList(game.genre).includes(genre)) && matchesLength(game,gameLengthFilter?.value);
   });
 
   return filtered.sort(sortByPlaytime);
@@ -306,7 +307,7 @@ function updateFilterCounts() {
   const gameCount = [
     gamePlatformFilter.value,
     gameOwnershipFilter?.value,
-    gameGenreFilter.value, gameLengthFilter.value, gameLengthSort.value
+    gameGenreFilter.value, gameLengthFilter?.value, gameLengthSort?.value
   ].filter(Boolean).length;
 
   movieFiltersToggle.textContent = movieCount ? `Filters (${movieCount})` : "Filters";
@@ -792,7 +793,7 @@ function createGameCard(game, showPlatform = true) {
     </div>
     <div class="game-card-copy">
       <h3 class="game-card-title">${title}</h3>
-      <p class="game-card-meta">${escapeHtml(game.platform === "PC" ? game.ownership : game.release || "Year unknown")}${(gameLengthFilter.value||gameLengthSort.value)&&formatHours(playtimeFor(game)?.mainStory) ? " · "+formatHours(playtimeFor(game)?.mainStory) : ""}</p>
+      <p class="game-card-meta">${escapeHtml(game.platform === "PC" ? game.ownership : game.release || "Year unknown")}${(gameLengthFilter?.value||gameLengthSort?.value)&&formatHours(playtimeFor(game)?.mainStory) ? " · "+formatHours(playtimeFor(game)?.mainStory) : ""}</p>
     </div>`;
   card.addEventListener("click", () => showGameDetail(game));
   return card;
@@ -897,7 +898,7 @@ function renderPlatformGames(games) {
       heading.setAttribute("aria-expanded", String(open));
       grid.hidden = !open;
     }
-    setExpanded(expandedPlatforms.has(platform) || !!gamePlatformFilter.value || !!gameSearch.value.trim() || !!gameLengthFilter.value || !!gameLengthSort.value);
+    setExpanded(expandedPlatforms.has(platform) || !!gamePlatformFilter.value || !!gameSearch.value.trim() || !!gameLengthFilter?.value || !!gameLengthSort?.value);
     heading.addEventListener("click", () => {
       if (grid.hidden) expandedPlatforms.add(platform);
       else expandedPlatforms.delete(platform);
@@ -944,7 +945,7 @@ function renderFranchises(filtered) {
   if (openFranchise) {
     const group = groups.find(g=>g.name===openFranchise.name);
     const games = (group?.games || []).filter(g=>allowed.has(g))
-      .sort(gameLengthSort.value ? sortByPlaytime : (a,b)=>(year(a)||Infinity)-(year(b)||Infinity)||compareTitles(a,b));
+      .sort(gameLengthSort?.value ? sortByPlaytime : (a,b)=>(year(a)||Infinity)-(year(b)||Infinity)||compareTitles(a,b));
     franchiseHeader.hidden = false;
     franchiseHeader.innerHTML = '<h2 tabindex="-1"></h2><p></p>';
     franchiseHeader.querySelector("h2").textContent = openFranchise.name;
@@ -2509,8 +2510,8 @@ function clearGameFilters() {
   gameSearch.value = "";
   gamePlatformFilter.value = "";
   gameGenreFilter.value = "";
-  gameLengthFilter.value = "";
-  gameLengthSort.value = "";
+  if (gameLengthFilter) gameLengthFilter.value = "";
+  if (gameLengthSort) gameLengthSort.value = "";
   if (gameOwnershipFilter) gameOwnershipFilter.value = "";
   gameFilterOptions.classList.remove("open");
   gameFiltersToggle.setAttribute("aria-expanded", "false");
