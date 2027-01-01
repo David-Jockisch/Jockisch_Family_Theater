@@ -98,19 +98,138 @@ function selectGame(index, game) {
   };
 }
 
+// Secondary matching only proposes candidates. No secondary result is promoted
+// to a strict match or written into the library.
+const ROMAN = {i:'1', ii:'2', iii:'3', iv:'4', v:'5', vi:'6', vii:'7', viii:'8', ix:'9', x:'10'};
+const formatKey = title => normalize(String(title).replace(/&/g, ' and '))
+  .split(' ').map(token => ROMAN[token] || token).join('');
+const RETAIL_SUFFIX = /\s+(?:standard|gold|limited|collector(?:s)?|deluxe|ultimate|bonus|divine|ejected|mythic|hero|next level|day (?:one|1|zero)) edition$|\s+(?:greatest hits|platinum hits)$/;
+const PLATFORM_SUFFIX = {
+  ps5: /\s+(?:for )?(?:playstation 5|ps5)$/,
+  seriesx: /\s+(?:for )?(?:xbox series x(?: s)?|series x)$/
+};
+const TITLE_ALIASES = new Map(Object.entries({
+  '007 nightfire':'James Bond 007: Nightfire',
+  'disney pixar finding nemo':'Finding Nemo',
+  'frozen olafs quest':"Disney Frozen: Olaf's Quest",
+  'brain age 2':'Brain Age 2: More Training in Minutes a Day!',
+  'call of duty 19 black ops cold war':'Call of Duty: Black Ops Cold War',
+  'destroy all humans 2 reprobed for':'Destroy All Humans! 2 - Reprobed',
+  'anno standard edition playstation 5':'Anno 1800',
+  'guardians of the galaxy':"Marvel's Guardians of the Galaxy",
+  'iron man vr':"Marvel's Iron Man VR",
+  'driver 3':'Driv3r',
+  'deus ex 2 invisible war':'Deus Ex: Invisible War',
+  'halo':'Halo: Combat Evolved',
+  'gears of war judgement':'Gears of War: Judgment',
+  'simpsons game':'The Simpsons Game',
+  'battlechasers nightwar':'Battle Chasers: Nightwar',
+  'wrc 9':'WRC 9: FIA World Rally Championship',
+  'wrc 6':'WRC 6: FIA World Rally Championship',
+  'socom 4 u s navy seals':'SOCOM 4: U.S. Navy SEALs / Special Forces',
+  'f e a r first encounter assault recon':'F.E.A.R.',
+  'fifa 2011':'FIFA 11'
+}));
+const COMPATIBLE_REVIEW = {
+  ps5: ['PlayStation 4'], psvr: ['PlayStation 4'],
+  seriesx: ['Xbox One','Xbox 360','Xbox'], xboxone: ['Xbox 360','Xbox']
+};
+const FULL_GAME_TYPES = new Set(['game','sports','compil','multi','endless']);
+
+function additionalIndex(records) {
+  const index = new Map();
+  for (const row of records) {
+    const key = formatKey(row.title);
+    if (!key) continue;
+    if (!index.has(key)) index.set(key, []);
+    index.get(key).push(row);
+  }
+  return index;
+}
+function candidateSummary(row, evidence) {
+  return {id:row.id,title:row.title,year:row.year,platforms:row.platforms,
+    type:row.type,hasTime:hasTime(row),sourceUrl:row.sourceUrl,evidence};
+}
+function secondPass(strict, game, index, alternate) {
+  if (strict.status === 'confident') return {...strict, priorStatus:strict.status};
+  const key = normalize(game.title);
+  const year = /^\d{4}$/.test(String(game.release)) ? Number(game.release) : null;
+  const platform = PLATFORM_NAMES[game.platform];
+  const variants = new Map();
+  const add = (title, rule) => {
+    const k = normalize(title);
+    if (k && !variants.has(k)) variants.set(k, {title,rule});
+  };
+  add(game.title,'title-format');
+  const platformSuffix = PLATFORM_SUFFIX[game.platform];
+  let base = platformSuffix ? key.replace(platformSuffix,'') : key;
+  if (base !== key) add(base,'console-label');
+  const stripped = base.replace(RETAIL_SUFFIX,'').trim();
+  if (stripped !== base) { add(stripped,'retail-edition-label'); base = stripped; }
+  const article = String(game.title).match(/^(.*),\s*(The|A|An)\s*$/i);
+  if (article) add(article[2] + ' ' + article[1],'article-order');
+  const alias = TITLE_ALIASES.get(key) || TITLE_ALIASES.get(base);
+  if (alias) add(alias,'known-title-alias');
+  const found = new Map();
+  function remember(row, rule) {
+    if (!found.has(row.id)) found.set(row.id,{row,rule});
+  }
+  for (const row of index.get(key) || []) remember(row,'exact-title');
+  for (const {title,rule} of variants.values()) {
+    for (const row of index.get(normalize(title)) || []) remember(row,rule);
+    for (const row of alternate.get(formatKey(title)) || []) remember(row,rule);
+  }
+  const candidates = [...found.values()].map(({row,rule}) => {
+    const platforms = row.platforms.split(',').map(p=>p.trim());
+    const platformMatch = !!platform && platforms.includes(platform);
+    const yearMatch = year !== null && row.year === year;
+    const yearDifference = year !== null && row.year ? Math.abs(year-row.year) : null;
+    const relatedPlatform = (COMPATIBLE_REVIEW[game.platform] || []).some(p=>platforms.includes(p));
+    const fullGame = FULL_GAME_TYPES.has(row.type);
+    return {row,rule,platformMatch,yearMatch,yearDifference,relatedPlatform,fullGame};
+  });
+  // Strong suggestions require the same year and listed console plus an
+  // eligible game type and a time estimate. Distinct qualifying IDs must
+  // remain ambiguous even if one has incomplete data.
+  const eligible = candidates.filter(c=>c.yearMatch && c.platformMatch && c.fullGame);
+  const selected = eligible.length === 1 && hasTime(eligible[0].row) ? eligible[0] : null;
+  const rank = c => (c.yearMatch?8:0)+(c.platformMatch?8:0)+(c.fullGame?4:0)
+    +(c.rule==='exact-title'?2:0)+(c.relatedPlatform?1:0)+(hasTime(c.row)?1:0)
+    +(c.yearDifference===1?2:0);
+  candidates.sort((a,b)=>rank(b)-rank(a)||a.row.id-b.row.id);
+  // If no new or existing candidate has a plausible match, keep unmatched;
+  // any actual candidate is available for manual review, even without times.
+  return {...strict,priorStatus:strict.status,
+    status:selected?'suggested':candidates.length?'review':'unmatched',
+    reason:selected?('suggestion-'+selected.rule):candidates.length
+      ? (strict.status==='unmatched'?'secondary-title-candidates':strict.reason)
+      :'no-exact-or-secondary-title',
+    suggestedId:selected?.row.id ?? null,
+    candidates:candidates.slice(0,12).map(c=>candidateSummary(c.row,{
+      rule:c.rule,yearMatch:c.yearMatch,platformMatch:c.platformMatch,
+      yearDifference:c.yearDifference,relatedPlatformOnly:!c.platformMatch&&c.relatedPlatform,
+      eligibleGameType:c.fullGame
+    })),
+    candidateCount:candidates.length
+  };
+}
+
 function audit(games, records) {
   const index = buildIndex(records);
-  const results = games.map(game => selectGame(index, game));
-  const totals = { confident: 0, review: 0, unmatched: 0 };
+  const alternate = additionalIndex(records);
+  const results = games.map(game => secondPass(selectGame(index, game),game,index,alternate));
+  const totals = { confident: 0, suggested: 0, review: 0, unmatched: 0 };
+  const baseline = {confident:0,review:0,unmatched:0};
   const byPlatform = {}, reasons = {};
   for (const result of results) {
+    baseline[result.priorStatus]++;
     totals[result.status]++;
-    const group = byPlatform[result.platform] ??= { total: 0, confident: 0, review: 0, unmatched: 0 };
+    const group = byPlatform[result.platform] ??= { total: 0, confident: 0, suggested:0, review: 0, unmatched: 0 };
     group.total++;
     group[result.status]++;
     reasons[result.reason] = (reasons[result.reason] || 0) + 1;
   }
-  return { total: games.length, totals, byPlatform, reasons, results };
+  return { total: games.length, baseline, totals, byPlatform, reasons, results };
 }
 
 if (require.main === module) {
@@ -128,4 +247,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { loadLibrary, audit, selectGame, buildIndex };
+module.exports = { loadLibrary, audit, selectGame, buildIndex, secondPass, additionalIndex };
