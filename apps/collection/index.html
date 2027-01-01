@@ -59,7 +59,7 @@
 
   <link
     rel="stylesheet"
-    href="./collection.css?v=28"
+    href="./collection.css?v=30"
   >
 </head>
 
@@ -343,6 +343,27 @@
             <select id="gameGenreFilter"><option value="">All Genres</option></select>
           </label>
 
+          <label class="filter-field" for="gameLengthFilter" hidden>
+            <span>Main story length</span>
+            <select id="gameLengthFilter">
+              <option value="">Any length</option>
+              <option value="quick">Under 5 hours</option>
+              <option value="weekend">5–15 hours</option>
+              <option value="standard">15–30 hours</option>
+              <option value="long">30–60 hours</option>
+              <option value="epic">60+ hours</option>
+              <option value="unknown">No estimate</option>
+            </select>
+          </label>
+          <label class="filter-field" for="gameLengthSort" hidden>
+            <span>Sort games</span>
+            <select id="gameLengthSort">
+              <option value="">Title</option>
+              <option value="shortest">Shortest first</option>
+              <option value="longest">Longest first</option>
+            </select>
+          </label>
+
           <button id="clearGameFiltersButton" class="secondary-button clear-filter-button" type="button">
             Clear Filters
           </button>
@@ -470,7 +491,7 @@
   <script src="../../library/movies/movie-library.js"></script>
   <script
     type="module"
-    src="./collection.js?v=29"
+    src="./collection.js?v=30"
   ></script>
   <dialog id="pcReview" aria-labelledby="pcHeading">
     <h2 id="pcHeading">PC library</h2>
@@ -485,3 +506,4 @@
   <script type="module" src="../../home/nav.js"></script>
 </body>
 </html>
+

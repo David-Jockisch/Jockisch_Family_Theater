@@ -52,8 +52,19 @@ function loadLibrary(directory) {
     for (const game of records) {
       if (typeof game.id !== 'string' || typeof game.title !== 'string') throw new Error('Invalid game in ' + file);
       games.push({ id: game.id, title: game.title, release: game.release ?? null,
-        platform: path.basename(file, '.js'), libraryPlatform: game.platform ?? null });
+        platform: path.basename(file, '.js'), libraryPlatform: game.platform ?? null, developer: game.developer ?? null, igdbId: game.igdbId ?? null });
     }
+  }
+  const pcFile = path.resolve(directory, '..', '..', 'apps', 'collection', 'pc-catalog.js');
+  if (fs.existsSync(pcFile)) {
+    const source = fs.readFileSync(pcFile, 'utf8');
+    const pc = JSON.parse(source.replace(/^export default\s*/, '').replace(/;\s*$/, ''));
+    if (!Array.isArray(pc)) throw new Error('Invalid published PC catalog');
+    for (const game of pc.filter(g => !g.review)) {
+      games.push({id:'pc-'+encodeURIComponent(game.title),title:game.title,release:game.release || game.year || null,
+        platform:'pc',libraryPlatform:'PC',developer:game.developer ?? null,igdbId:game.igdbId ?? null});
+    }
+    files.push('apps/collection/pc-catalog.js');
   }
   return { files, games };
 }
@@ -201,7 +212,7 @@ function secondPass(strict, game, index, alternate) {
   // any actual candidate is available for manual review, even without times.
   return {...strict,priorStatus:strict.status,
     status:selected?'suggested':candidates.length?'review':'unmatched',
-    reason:selected?('suggestion-'+selected.rule):candidates.length
+    reason:selected?('suggestion-'+selected.rule):game.platform==='pc' && year===null && candidates.filter(c=>c.platformMatch&&c.fullGame).length===1 && candidates.some(c=>c.platformMatch&&c.fullGame&&hasTime(c.row)) ? 'pc-title-platform-only-missing-year' :candidates.length
       ? (strict.status==='unmatched'?'secondary-title-candidates':strict.reason)
       :'no-exact-or-secondary-title',
     suggestedId:selected?.row.id ?? null,

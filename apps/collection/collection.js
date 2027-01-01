@@ -1,6 +1,7 @@
 import { franchises as gameFranchises, key, year } from "./game-franchises.js?v=29";
 import { buildShelves, movieForDisplay } from "./movie-shelves.js";
 import { setupPC } from "./pc-library.js";
+import {hasPlaytimes,playtimeFor,matchesLength,comparePlaytime,formatHours} from "./playtimes.mjs";
 import { createWall } from "./cover-wall.js";
 import gameLibrary from "../../library/games/game-library.js";
 import playlistLibrary from "../../library/playlists/playlist-library.js";
@@ -38,6 +39,12 @@ const gameSearch = byId("gameSearch");
 const gameOwnershipFilter = byId("gameOwnershipFilter");
 const gamePlatformFilter = byId("gamePlatformFilter");
 const gameGenreFilter = byId("gameGenreFilter");
+const gameLengthFilter = byId("gameLengthFilter");
+const gameLengthSort = byId("gameLengthSort");
+for (const control of [gameLengthFilter,gameLengthSort]) {
+  control.closest("label").hidden = !hasPlaytimes;
+}
+const sortByPlaytime = (a,b) => comparePlaytime(a,b,gameLengthSort.value,compareTitles);
 const allGamesViewButton = byId("allGamesViewButton");
 const platformGamesViewButton = byId("platformGamesViewButton");
 
@@ -282,10 +289,10 @@ function getFilteredGames(skipQuery = false) {
     return (!query || gameSearchText(game).includes(query)) &&
       (!platform || game.platform === platform || (platform === "all-ps" && /^ps/i.test(game.platform))) &&
       matchesOwnership(game, format) &&
-      (!genre || valueList(game.genre).includes(genre));
+      (!genre || valueList(game.genre).includes(genre)) && matchesLength(game,gameLengthFilter.value);
   });
 
-  return filtered.sort(compareTitles);
+  return filtered.sort(sortByPlaytime);
 }
 
 
@@ -299,7 +306,7 @@ function updateFilterCounts() {
   const gameCount = [
     gamePlatformFilter.value,
     gameOwnershipFilter?.value,
-    gameGenreFilter.value
+    gameGenreFilter.value, gameLengthFilter.value, gameLengthSort.value
   ].filter(Boolean).length;
 
   movieFiltersToggle.textContent = movieCount ? `Filters (${movieCount})` : "Filters";
@@ -785,7 +792,7 @@ function createGameCard(game, showPlatform = true) {
     </div>
     <div class="game-card-copy">
       <h3 class="game-card-title">${title}</h3>
-      <p class="game-card-meta">${escapeHtml(game.platform === "PC" ? game.ownership : game.release || "Year unknown")}</p>
+      <p class="game-card-meta">${escapeHtml(game.platform === "PC" ? game.ownership : game.release || "Year unknown")}${(gameLengthFilter.value||gameLengthSort.value)&&formatHours(playtimeFor(game)?.mainStory) ? " · "+formatHours(playtimeFor(game)?.mainStory) : ""}</p>
     </div>`;
   card.addEventListener("click", () => showGameDetail(game));
   return card;
@@ -865,7 +872,7 @@ function renderPlatformGames(games) {
   }, {});
 
   sortPlatforms(Object.keys(grouped)).forEach(platform => {
-    const platformGames = grouped[platform].slice().sort(compareTitles);
+    const platformGames = grouped[platform].slice().sort(sortByPlaytime);
     const section = document.createElement("section");
     section.className = "game-platform-section";
     const mark = brandPlatform(section, platform);
@@ -890,7 +897,7 @@ function renderPlatformGames(games) {
       heading.setAttribute("aria-expanded", String(open));
       grid.hidden = !open;
     }
-    setExpanded(expandedPlatforms.has(platform) || !!gamePlatformFilter.value || !!gameSearch.value.trim());
+    setExpanded(expandedPlatforms.has(platform) || !!gamePlatformFilter.value || !!gameSearch.value.trim() || !!gameLengthFilter.value || !!gameLengthSort.value);
     heading.addEventListener("click", () => {
       if (grid.hidden) expandedPlatforms.add(platform);
       else expandedPlatforms.delete(platform);
@@ -937,7 +944,7 @@ function renderFranchises(filtered) {
   if (openFranchise) {
     const group = groups.find(g=>g.name===openFranchise.name);
     const games = (group?.games || []).filter(g=>allowed.has(g))
-      .sort((a,b)=>(year(a)||Infinity)-(year(b)||Infinity)||compareTitles(a,b));
+      .sort(gameLengthSort.value ? sortByPlaytime : (a,b)=>(year(a)||Infinity)-(year(b)||Infinity)||compareTitles(a,b));
     franchiseHeader.hidden = false;
     franchiseHeader.innerHTML = '<h2 tabindex="-1"></h2><p></p>';
     franchiseHeader.querySelector("h2").textContent = openFranchise.name;
@@ -1194,6 +1201,16 @@ function detailRow(label, value) {
   return value ? `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd>` : "";
 }
 
+function renderPlaytime(game) {
+  const data = playtimeFor(game);
+  if (!data) return "";
+  const rows = [["Main story",data.mainStory],["Main + extras",data.mainPlusExtras],["Completionist",data.completionist]]
+    .map(([label,hours])=>detailRow(label,formatHours(hours))).join("");
+  const source = typeof data.slug === "string" && /^[a-z0-9-]+$/.test(data.slug)
+    ? "https://www.igdb.com/games/"+data.slug : "https://www.igdb.com/";
+  return `<section class="game-playtime"><h3>How Long to Beat</h3><dl class="game-detail-list">${rows}</dl><p class="playtime-source">Community estimates · <a href="${source}" target="_blank" rel="noopener noreferrer">IGDB</a></p></section>`;
+}
+
 function showGameDetail(game, versions = game.versions, selected = 0) {
   const title = escapeHtml(game.title || "Untitled");
   const poster = escapeHtml(assetPath(game.poster || game.background || game.cover));
@@ -1205,7 +1222,7 @@ function showGameDetail(game, versions = game.versions, selected = 0) {
       <div class="detail-content"><img class="detail-poster" src="${poster}" alt="${title}">
         <div class="detail-copy"><h2>${title}</h2><p class="detail-edition">${escapeHtml(platformName)}</p>
           <div class="detail-meta">${game.release ? `<span>${escapeHtml(game.release)}</span>` : ""}${game.rating ? `<span>${escapeHtml(game.rating)}</span>` : ""}${game.players ? `<span>${escapeHtml(game.players)} Players</span>` : ""}</div>
-          <dl class="game-detail-list">${detailRow("Platform", platformName)}${detailRow("Genre", valueList(game.genre).join(", "))}${detailRow("Developer", game.developer)}${detailRow("Publisher", game.publisher)}${detailRow("Collection", game.collection)}${detailRow("Ownership", ownership)}${detailRow("Included with", game.access)}</dl>
+          <dl class="game-detail-list">${detailRow("Platform", platformName)}${detailRow("Genre", valueList(game.genre).join(", "))}${detailRow("Developer", game.developer)}${detailRow("Publisher", game.publisher)}${detailRow("Collection", game.collection)}${detailRow("Ownership", ownership)}${detailRow("Included with", game.access)}</dl>${renderPlaytime(game)}
         </div><div class="detail-actions">${game.store && game.access ? `<a class="back-button" href="${escapeHtml(game.store)}" target="_blank" rel="noopener noreferrer">Open store</a>` : ""}</div>
       </div></article>`;
   if (versions?.length > 1) {
@@ -2492,6 +2509,8 @@ function clearGameFilters() {
   gameSearch.value = "";
   gamePlatformFilter.value = "";
   gameGenreFilter.value = "";
+  gameLengthFilter.value = "";
+  gameLengthSort.value = "";
   if (gameOwnershipFilter) gameOwnershipFilter.value = "";
   gameFilterOptions.classList.remove("open");
   gameFiltersToggle.setAttribute("aria-expanded", "false");
@@ -2512,7 +2531,7 @@ wishlistPlatformFilter.addEventListener("change", renderWishlist);
 wishlistMoviesTabButton.addEventListener("click", () => setWishlistViewMode("movies"));
 wishlistGamesTabButton.addEventListener("click", () => setWishlistViewMode("games"));
 
-[gameSearch, gamePlatformFilter, gameGenreFilter, gameOwnershipFilter].filter(Boolean)
+[gameSearch, gamePlatformFilter, gameGenreFilter, gameOwnershipFilter, gameLengthFilter, gameLengthSort].filter(Boolean)
   .forEach(control => {
     control.addEventListener(
       control === gameSearch ? "input" : "change",
@@ -2770,3 +2789,4 @@ setupPC(games => {
   filters.forEach((select,i)=>{select.value=before[i];});
   renderGames();
 });
+

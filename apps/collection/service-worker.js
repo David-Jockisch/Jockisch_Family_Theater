@@ -1,18 +1,20 @@
-const CACHE_VERSION = "jft-collection-v29";
+const CACHE_VERSION = "jft-collection-v30";
 const APP_SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const IMAGE_CACHE = "jft-collection-v11-images";
 
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./collection.css?v=28",
-  "./collection.js?v=29",
+  "./collection.css?v=30",
+  "./collection.js?v=30",
   "./hardware-0.webp", "./hardware-1.webp", "./hardware-2.webp",
   "./movie-shelves.js",
   "./game-franchises.js?v=29",
   "./cover-wall.js",
   "./pc-library.js",
   "./pc-catalog.js",
+  "./playtimes.mjs",
+  "./playtimes-data.mjs",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
@@ -145,3 +147,4 @@ self.addEventListener("fetch", event => {
 
   event.respondWith(networkFirst(request));
 });
+

@@ -3139,3 +3139,12 @@ dialog.cover-wall {
   .fg-scene .fg-fact {display:grid;grid-template-columns:8rem 1fr}
 }
 @media(max-width:370px){.fg nav span {display:none}.fg summary {font-size:.9rem}}
+
+
+/* Community playtime estimates; controls stay hidden until data exists. */
+#gameFilterOptions label[hidden] { display:none !important; }
+.game-playtime { margin-top:1rem; padding-top:.85rem; border-top:1px solid rgba(255,255,255,.18); }
+.game-playtime h3 { margin:0 0 .5rem; font-size:1.06rem; }
+.game-playtime .game-detail-list { margin-bottom:.35rem; }
+.playtime-source { font-size:.82rem; opacity:.8; }
+.playtime-source a { color:inherit; text-decoration:underline; }
