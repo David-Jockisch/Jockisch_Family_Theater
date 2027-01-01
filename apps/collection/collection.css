@@ -3073,3 +3073,68 @@ dialog.cover-wall {
 #floatingBack:active {transform:scale(.96)}
 #floatingBack:focus-visible {outline:3px solid white;outline-offset:4px}
 .detail-actions:empty {display:none}
+
+/* Family Movie Guide */
+.fg {
+  max-width: 56rem;
+  margin: auto;
+  color: var(--text-main);
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  padding-bottom: 3rem;
+}
+.fg header {
+  display:grid;
+  grid-template-columns:clamp(5.3rem,24vw,10rem) 1fr;
+  align-items:center;
+  gap:clamp(.9rem,4vw,2.3rem);
+  padding:clamp(1rem,3vw,1.75rem);
+  background:radial-gradient(ellipse at top left,#61402688,transparent 74%),#171513;
+  border-radius:1rem 1rem 0 0;
+  border:1px solid var(--border);
+}
+.fg header img {width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:.45rem;box-shadow:0 .5rem 1.5rem #0008}
+.fg h2,.fg h3 {font-family:Georgia,serif;line-height:1.1;text-wrap:balance}
+.fg h2 {font-size:clamp(1.55rem,6vw,3.6rem);margin:.45rem 0 .65rem}
+.fg h3 {font-size:clamp(1.55rem,4vw,2.1rem);margin:0 0 1rem}
+.fg h4,.fg-label,.fg-cue {color:#efba83;font-size:.76rem;text-transform:uppercase;letter-spacing:.12em;font-weight:750}
+.fg h4 {margin:1.6rem 0 .6rem}
+.fg-meta {color:#cfc4b9;font-size:.89rem}
+.fg nav {display:flex;overflow:hidden;border-radius:0 0 .8rem .8rem;background:#211c18}
+.fg nav button {flex:1;min-height:3.2rem;background:transparent;color:inherit;border:0;font:inherit;font-weight:650;cursor:pointer;padding:.28rem}
+.fg nav button+button {border-left:1px solid var(--border)}
+.fg nav span {color:#efba83;font-size:.75rem;margin-right:.18rem}
+.fg nav button:hover,.fg summary:hover {background:#ffffff09}
+.fg section {scroll-margin-top:5rem;padding:1.65rem .2rem;outline:none}
+.fg section+section {border-top:1px solid #ffffff26}
+.fg p,.fg li {margin:.3rem 0;color:#d6cfc9;white-space:pre-line}
+.fg .fg-fact {margin:.85rem 0}
+.fg .fg-fact p {margin:0}
+.fg aside {border-left:3px solid var(--accent-light);padding:.7rem 1rem;background:#211c17;margin:1rem 0}
+.fg aside b,.fg a {color:#f3c392}
+.fg details {border:1px solid var(--border);border-radius:.65rem;margin:.45rem 0;background:#171717}
+.fg summary {display:flex;align-items:center;gap:.55rem;list-style:none;cursor:pointer;padding:.8rem;font-weight:650;line-height:1.35;min-height:3.2rem}
+.fg summary::-webkit-details-marker {display:none}
+.fg summary:after {content:"+";margin-left:auto;color:#edb680;font-size:1.2rem}
+.fg details[open] summary:after {content:"−"}
+.fg details>div {padding:0 .85rem .7rem}
+.fg ol,.fg ul {padding-left:1.2rem;margin:.3rem}
+.fg small {display:inline-block;border-radius:.35rem;padding:.18rem .48rem;font-weight:650;font-size:.77rem;color:#e2d6ca;background:#ffffff0d}
+.fg .fg-level {margin-left:auto}
+.fg .fg-level+* {margin-left:0}
+.fg summary:has(small):after {margin-left:0}
+.fg .heavy,.fg .strong {color:#ffaaa6;background:#512923}
+.fg .moderate {color:#ffcf89;background:#47331e}
+.fg .mild {color:#afe5c1;background:#193b2b}
+.fg-scenes {display:grid;gap:1rem}
+.fg-scene {background:linear-gradient(115deg,#251f19,#141414 65%);border:1px solid #d49a6244;border-radius:.9rem;padding:clamp(1rem,3vw,1.45rem)}
+.fg-scene h4 {color:inherit;text-transform:none;letter-spacing:normal;font-size:1.3rem;margin:.35rem 0}
+.fg-cue {font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.fg-tags {display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.7rem}
+.fg-tags small {color:#efc597}
+@media(min-width:750px){
+  .fg-topics {display:grid;grid-template-columns:1fr 1fr;gap:.55rem;align-items:start}
+  .fg-topics details {margin:0}
+  .fg-scene .fg-fact {display:grid;grid-template-columns:8rem 1fr}
+}
+@media(max-width:370px){.fg nav span {display:none}.fg summary {font-size:.9rem}}

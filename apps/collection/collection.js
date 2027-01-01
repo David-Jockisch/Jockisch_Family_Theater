@@ -1036,281 +1036,84 @@ async function loadMovieGuide(movie) {
   }
 }
 
-function guideValue(guide, ...keys) {
-  for (const key of keys) {
-    const value = guide?.[key];
-    if (value !== undefined && value !== null && value !== "") return value;
-  }
-  return "";
-}
-
-function nestedGuideValue(guide, path, ...fallbackKeys) {
-  const value = path.split(".").reduce((current, key) => current?.[key], guide);
-  if (value !== undefined && value !== null && value !== "") return value;
-  return guideValue(guide, ...fallbackKeys);
-}
-
-function paragraphSection(title, value, className = "") {
-  if (!value) return "";
-  return `
-    <section class="guide-panel ${className}">
-      <h3>${escapeHtml(title)}</h3>
-      <p>${escapeHtml(value)}</p>
-    </section>`;
-}
-
-function renderWhyItems(items) {
-  if (!Array.isArray(items) || !items.length) return "";
-
-  const rows = items.map(item => {
-    const entry = typeof item === "object" ? item : { type: "positive", text: item };
-    const type = entry.type === "warning" ? "warning" : "positive";
-    const icon = type === "warning" ? "⚠" : "✓";
-    return `
-      <li class="guide-why-item ${type}">
-        <span aria-hidden="true">${icon}</span>
-        <span>${escapeHtml(entry.text)}</span>
-      </li>`;
+function renderMovieGuide(movie, guide = {}) {
+  const esc = escapeHtml;
+  const array = value => Array.isArray(value) ? value.filter(Boolean) : [];
+  const text = value => Array.isArray(value) ? value.map(text).filter(Boolean).join(" · ")
+    : typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
+  const paragraph = value => text(value) ? `<p>${esc(text(value))}</p>` : "";
+  const facts = pairs => pairs.filter(([,v]) => text(v)).map(([k,v]) =>
+    `<div class="fg-fact"><b>${esc(k)}</b>${paragraph(v)}</div>`).join("");
+  const drawer = (label, body, badge = "") => body ?
+    `<details><summary>${esc(label)}${badge}</summary><div>${body}</div></details>` : "";
+  const info = guide.info || {};
+  const about = guide.about || {};
+  const family = guide.biblicalDiscernment || {};
+  const synopsis = text(about.synopsis) || text(about) || text(guide.synopsis) || text(movie.synopsis);
+  const topics = [
+    ["language", "Language"], ["violence", "Violence & gore", "Violence"],
+    ["frighteningScenes", "Frightening & intense scenes"], ["sexualContent", "Sexual content", "Sexual Content"],
+    ["nudity", "Nudity"], ["substances", "Alcohol & drugs", "Substances"],
+    ["spiritualThemes", "Spiritual & occult themes", "Spiritual Themes"],
+    ["lgbtInfluence", "LGBT themes & representation", "LGBT Influence"]
+  ].map(([key,label,legacy]) => {
+    const item = family[key];
+    const severity = text(item?.severity || family.severity?.[key] || family.severity?.[legacy || label]);
+    const level = /^(none|mild|moderate|heavy|strong)$/i.test(severity) ? severity.toLowerCase() : "";
+    const badge = severity ? `<small class="fg-level ${level}">${esc(severity)}</small>` : "";
+    return drawer(label, paragraph(item?.description || item), badge);
   }).join("");
-
-  return `
-    <section class="guide-panel guide-why">
-      <h3>Why It Earned Its Score</h3>
-      <ul>${rows}</ul>
-    </section>`;
-}
-
-function renderTheaterSection(theater) {
-  if (!theater || typeof theater !== "object") return "";
-
-  const cards = [
-    [theater.dialogue ? "Picture Quality" : "Picture", theater.picture],
-    [theater.dialogue ? "HDR & Contrast" : "HDR", theater.hdr],
-    [theater.dialogue ? "Surround & Height" : "Dolby Atmos", theater.audio],
-    ["Dialogue Clarity", theater.dialogue],
-    ["Dynamic Range", theater.dynamicRange],
-    ["Bass", theater.bass],
-    ["Replay Value", theater.replayValue],
-    ["Demo Value", theater.demoValue]
-  ].filter(([, value]) => value);
-
-  if (!theater.overview && !cards.length) return "";
-
-  return `
-    <section class="guide-major-section">
-      <div class="guide-section-heading">
-        <span>Theater Experience</span>
-        <h3>Built for the big screen</h3>
-      </div>
-      ${theater.overview ? `<p class="guide-section-intro">${escapeHtml(theater.overview)}</p>` : ""}
-      <div class="guide-experience-grid">
-        ${cards.map(([title, value]) => `
-          <article class="guide-experience-card">
-            <h4>${escapeHtml(title)}</h4>
-            <p>${escapeHtml(value)}</p>
-          </article>`).join("")}
-      </div>
-    </section>`;
-}
-
-function renderDiscernmentSection(section) {
-  if (!section || typeof section !== "object") return "";
-
-  const details = [
-    ["Violence", section.violence],
-    ["Language", section.language],
-    ["Sexual Content", section.sexualContent],
-    ["Nudity", section.nudity],
-    ["Substances", section.substances],
-    ["LGBT Influence", section.lgbtInfluence],
-    ["Spiritual Themes", section.spiritualThemes],
-    ["Biblical Virtues", section.biblicalVirtues],
-    ["Family Suitability", section.familySuitability]
-  ].filter(([, value]) => value);
-
-  if (!section.overview && !details.length) return "";
-
-  return `
-    <section class="guide-major-section guide-discernment">
-      <div class="guide-section-heading">
-        <span>Biblical Discernment</span>
-        <h3>Family awareness</h3>
-      </div>
-      ${(section.note || section.disclaimer) ? `<p class="guide-discernment-note">${escapeHtml(section.note || section.disclaimer)}</p>` : ""}
-      ${section.overview ? `<div class="guide-discernment-overview"><h4>Overview</h4><p>${escapeHtml(section.overview)}</p></div>` : ""}
-      <div class="guide-accordion-list">
-        ${details.map(([title, value]) => `
-          <details class="guide-accordion">
-            <summary>${escapeHtml(title)}${section.severity?.[title] ? `<small style="margin-left:auto;padding:0 .65em;color:#e2af79">${escapeHtml(section.severity[title])}</small>` : ""}<span aria-hidden="true">+</span></summary>
-            <p>${escapeHtml(value)}</p>
-          </details>`).join("")}
-      </div>
-    </section>`;
-}
-
-function renderOwnershipSection(ownership) {
-  if (!ownership) return "";
-  if (typeof ownership === "string") {
-    return paragraphSection("Best Edition", ownership, "guide-ownership");
-  }
-
-  // The first two fields are the simplified format used by new guides.
-  // The remaining fields preserve compatibility with guides already created.
-  const rows = [
-    ["Recommended Edition", ownership.bestEdition],
-    ["Why", ownership.why],
-    ["Master & Framing", ownership.master],
-    ["Video & Audio", ownership.formats],
-    ["Preferred Format", ownership.preferredFormat],
-    ["Streaming Comparison", ownership.streamingComparison],
-    ["Upgrade Value", ownership.upgradeValue],
-    ["Collection Role", ownership.collectionRole]
-  ].filter(([, value]) => value);
-
-  if (!ownership.recommendation && !rows.length) return "";
-
-  return `
-    <section class="guide-major-section guide-ownership">
-      <div class="guide-section-heading">
-        <span>Best Edition</span>
-        <h3>${escapeHtml(ownership.recommendation || "Home Theater Recommendation")}</h3>
-      </div>
-      <div class="guide-ownership-grid">
-        ${rows.map(([title, value]) => `
-          <article class="guide-ownership-card">
-            <h4>${escapeHtml(title)}</h4>
-            <p>${escapeHtml(value)}</p>
-          </article>`).join("")}
-      </div>
-    </section>`;
-}
-
-function renderDemoScenes(demo) {
-  const scenes = Array.isArray(demo) ? demo : demo?.scenes;
-  if (!Array.isArray(scenes) || !scenes.length) return "";
-
-  return `
-    <section class="guide-major-section guide-demo-scenes">
-      <div class="guide-section-heading">
-        <span>Best Demo Scenes</span>
-        <h3>Show the theater off</h3>
-      </div>
-      <div class="guide-demo-grid">
-        ${scenes.map((scene, index) => {
-          const item = scene && typeof scene === "object" ? scene : { title: scene, description: "" };
-          const timing = item.timestamp ? (item.approximate === false ? "" : "≈ ") + item.timestamp + (item.end ? " – " + item.end : "") : "";
-          const cues = [item.chapter && "Ch. " + item.chapter, timing, item.duration].filter(Boolean).join(" · ");
-          const tags = Array.isArray(item.category) ? item.category : [];
-          return `
-            <article class="guide-demo-card">
-              <span class="guide-demo-number">${String(index + 1).padStart(2, "0")}</span>
-              <div>
-                ${item.title ? `<h4>${escapeHtml(item.title)}</h4>` : ""}
-                ${cues ? `<small style="color:#e2af79">${escapeHtml(cues)}</small>` : ""}
-                ${tags.length ? `<div style="display:flex;flex-wrap:wrap;gap:.35em;margin:.5em 0">${tags.map(tag => `<small style="padding:.15em .55em;border:1px solid #845d38;border-radius:1em;color:#edbe90">${escapeHtml(tag)}</small>`).join("")}</div>` : ""}
-                ${item.description ? `<p>${escapeHtml(item.description)}</p>` : ""}
-              </div>
-            </article>`;
-        }).join("")}
-      </div>
-    </section>`;
-}
-
-function hasCompletedGuideFields(guide) {
-  if (!guide || typeof guide !== "object") return false;
-  if (guide.rating || guide.theater || guide.biblicalDiscernment || guide.ownership || guide.demo || guide.finalThoughts) return true;
-
-  const metadataKeys = new Set([
-    "id", "title", "collection", "franchise", "boothGroup",
-    "edition", "year", "rating", "runtime"
-  ]);
-
-  return Object.entries(guide).some(([key, value]) => {
-    if (metadataKeys.has(key)) return false;
-    if (value === undefined || value === null || value === "") return false;
-    if (Array.isArray(value)) return value.length > 0;
-    if (typeof value === "object") return Object.keys(value).length > 0;
-    return true;
-  });
-}
-
-function renderLegacyGuideSections(guide) {
-  const section = (title, value) => paragraphSection(title, value);
-  return `
-    ${section("JFT Verdict", guideValue(guide, "verdict", "summary", "overview"))}
-    ${section("Picture", guideValue(guide, "picture", "pictureQuality", "video"))}
-    ${section("HDR", guideValue(guide, "hdr", "hdrQuality"))}
-    ${section("Dolby Atmos", guideValue(guide, "audio", "audioQuality", "sound"))}
-    ${section("Bass", guideValue(guide, "bass", "bassQuality"))}
-    ${section("Demo Value", guideValue(guide, "demoValue"))}
-    ${section("Replay Value", guideValue(guide, "rewatchability", "rewatch"))}
-    ${renderOwnershipSection(guideValue(guide, "ownership", "ownershipValue", "recommendation"))}
-    ${section("Final Thoughts", guideValue(guide, "notes", "review", "finalThoughts"))}`;
-}
-
-function renderMovieGuide(movie, guide) {
-  const info = guide?.info || guide || {};
-  const rating = guide?.rating || {};
-  const title = escapeHtml(movie.title || info.title || "Untitled");
-  const poster = escapeHtml(assetPath(movie.poster));
-  const completed = hasCompletedGuideFields(guide);
-  const score = rating.score ?? guideValue(guide, "jftScore", "score");
-  const classification = rating.classification || guideValue(guide, "classification", "jftClassification", "tier");
-  const tagline = rating.tagline || "";
-  const edition = movie.edition || info.edition || "";
-  const isGroupedGuide = Boolean(guide?.rating || guide?.theater || guide?.biblicalDiscernment || guide?.demo);
-
-  const sources = guide?.editorial?.sources;
-  const credits = Array.isArray(sources) && sources.length ? `<details class="guide-accordion"><summary>Research sources · JFT ${escapeHtml(guide.editorial.version)}<span aria-hidden="true">+</span></summary><p>Research-based review. The JFT Score is an editorial assessment. Times marked ≈ are approximate.</p><ul>${sources.filter(source => /^https:\/\//i.test(source.url)).map(source => `<li><a style="color:#edbe90" target="_blank" rel="noopener noreferrer" href="${escapeHtml(source.url)}">${escapeHtml(source.label)}</a></li>`).join("")}</ul></details>` : "";
-
-  movieGuide.innerHTML = `
-    <article class="guide-card" style="--detail-bg: url('${poster}')">
-      <div class="detail-backdrop"></div>
-
-      <div class="guide-content">
-        <header class="guide-hero">
-          <img class="guide-poster" src="${poster}" alt="${title}">
-
-          <div class="guide-heading">
-            <p class="eyebrow">JFT Movie Guide</p>
-            <h2>${title}</h2>
-            ${edition ? `<p class="detail-edition">${escapeHtml(edition)}</p>` : ""}
-
-            ${score !== "" || classification ? `
-              <div class="guide-rating-lockup">
-                ${classification ? `<div class="guide-classification-badge"><span>★</span>${escapeHtml(classification)}</div>` : ""}
-                ${score !== "" ? `<div class="guide-score-line"><strong>${escapeHtml(score)}</strong><span>/ 10</span></div>` : ""}
-              </div>
-            ` : completed ? `
-              <div class="guide-type-badge">Collection Guide</div>
-            ` : ""}
-
-            ${tagline ? `<p class="guide-tagline">${escapeHtml(tagline)}</p>` : ""}
-          </div>
-        </header>
-
-        ${completed ? `
-          <div class="guide-body">
-            ${isGroupedGuide ? `
-              ${renderWhyItems(rating.why)}
-              ${paragraphSection("JFT Verdict", rating.verdict, "guide-verdict")}
-              ${renderTheaterSection(guide.theater)}
-              ${renderDiscernmentSection(guide.biblicalDiscernment)}
-              ${renderOwnershipSection(guide.ownership)}
-              ${renderDemoScenes(guide.demo)}
-              ${paragraphSection("Final Thoughts", guide.finalThoughts, "guide-final-thoughts")}
-            ` : renderLegacyGuideSections(guide)}
-          </div>` : `
-          <div class="guide-coming-soon">
-            <span aria-hidden="true">🎬</span>
-            <h3>Guide coming soon</h3>
-            <p>This movie has a JFT Movie Guide file, but the theater review has not been completed yet.</p>
-          </div>`}
-
-        ${credits}
-      </div>
+  const ages = array(family.ageGuidance).map(a => facts([[a.age, [a.recommendation, a.reason]]])).join("");
+  const faith = facts([["Biblical virtues", family.biblicalVirtues], ["Conflicting worldviews",family.conflictingWorldviews]]);
+  const verses = array(family.scripture).map(v => facts([[v.reference, v.explanation]])).join("");
+  const questions = array(family.discussionQuestions).map(q => `<li>${esc(q)}</li>`).join("");
+  const skips = array(family.skipGuide).filter(s => s.start && s.end && s.action).map(s =>
+    facts([[`${s.action} · ${s.start} – ${s.end}`, s.reason]])).join("");
+  const guidance = paragraph(family.overview || text(family)) +
+    (text(family.familySuitability) ? `<aside><b>Family viewing</b>${paragraph(family.familySuitability)}</aside>` : "") +
+    drawer("Age recommendations", ages) +
+    (topics ? `<h4>Content guide</h4><div class="fg-topics">${topics}</div>` : "") +
+    drawer("Skip & mute guide", skips) +
+    (faith || verses || questions ? `<h4>Faith & family discussion</h4>${faith}
+      ${drawer("Scripture connections · CSB", verses)}
+      ${drawer("Questions to ask together", questions && `<ol>${questions}</ol>`)}` : "");
+  const scenes = array(guide.demo?.scenes || guide.demoScenes || guide.demo);
+  const cards = scenes.map((s,i) => {
+    const time = s.timestamp ? (s.approximate === false ? "" : "≈ ") + s.timestamp + (s.end ? " – " + s.end : "") : "";
+    const cue = text([s.chapter && "Ch. " + s.chapter, time, s.duration]);
+    return `<article class="fg-scene">
+      <div class="fg-cue">Scene ${String(i+1).padStart(2,"0")}${cue ? "　" + esc(cue) : ""}</div>
+      <h4>${esc(s.title || text(s) || "Scene " + (i+1))}</h4>
+      <div class="fg-tags">${array(s.category).map(t => `<small>${esc(t)}</small>`).join("")}</div>
+      ${paragraph(s.description)}${facts([["Start cue",s.cue],["Listen for",s.listenFor],["Look for",s.lookFor],["Equipment",s.equipment],["Spoiler risk",s.spoilerRisk]])}
     </article>`;
-
+  }).join("");
+  const sources = array(guide.editorial?.sources).filter(s => /^https:\/\//i.test(s.url)).map(s =>
+    `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label || s.url)}</a></li>`).join("");
+  const meta = [movie.year, movie.rating, movie.runtime, movie.edition || info.edition].filter(Boolean);
+  const sections = [
+    ["About", "About the Movie", paragraph(synopsis) + facts([["Tone",about.tone],["Themes",about.themes],
+      ["Before you watch",about.beforeYouWatch],["Credits scenes",about.creditsScenes]]) || paragraph("A spoiler-free introduction is coming soon.")],
+    ["Family", "Parental & Biblical Discernment", guidance || paragraph("Family guidance is pending. Content has not been assessed.")],
+    ["Demos", "Theater Demo Scenes", cards ? `<div class="fg-scenes">${cards}</div>` : paragraph(guide.demo?.note || "No demo scenes have been verified for this edition yet.")]
+  ];
+  movieGuide.innerHTML = `<article class="fg">
+    <header><img src="${esc(assetPath(movie.poster))}" alt="">
+      <div><div class="fg-label">JFT Movie Guide</div><h2>${esc(movie.title || info.title)}</h2>
+      <div class="fg-meta">${esc(meta.join("  ·  "))}</div></div>
+    </header>
+    <nav aria-label="Jump to guide section">${sections.map(([name],i) =>
+      `<button type="button" data-section="fg-${i}"><span>0${i+1}</span> ${name}</button>`).join("")}</nav>
+    ${sections.map(([,title,body],i) => `<section id="fg-${i}" tabindex="-1"><h3>${title}</h3>${body}</section>`).join("")}
+    ${drawer("Research sources", sources && `<ul>${sources}</ul>`)}
+  </article>`;
+  movieGuide.querySelectorAll("[data-section]").forEach(button => {
+    button.onclick = () => {
+      const section = byId(button.dataset.section);
+      section.focus({preventScroll:true});
+      section.scrollIntoView({block:"start"});
+    };
+  });
 }
 
 async function showMovieGuide(movie) {
@@ -1331,11 +1134,7 @@ async function showMovieGuide(movie) {
       movieGuide.innerHTML = `
         <div class="guide-coming-soon guide-missing">
           <span aria-hidden="true">🎬</span>
-          <h2>Guide not created yet</h2>
-          <p>
-            Run the JFT Movie Guide generator from Developer Tools to create
-            this movie's starter file.
-          </p>
+          <h2>Guide coming soon</h2><p>Family guidance and demo scenes are pending for this title.</p>
         </div>`;
 
       return;
