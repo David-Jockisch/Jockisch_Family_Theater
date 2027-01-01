@@ -218,6 +218,78 @@ const switchGames = [
     ownership: ["disc"],
     poster: "/assets/posters/games/switch/the-legend-of-zelda-breath-of-the-wild.jpg",
     theaterEnabled: false
+  },
+
+  {
+    id: "the-grinch-2-saving-christmas",
+    title: "The Grinch 2: Saving Christmas",
+    sortTitle: "The Grinch 2 Saving Christmas",
+    platform: "switch",
+    release: "2026",
+    publisher: "Outright Games",
+    developer: "Casual Brothers",
+    genre: "Adventure",
+    players: "Unknown",
+    rating: "Unknown",
+    collection: "Dr. Seuss' The Grinch",
+    ownership: ["disc"],
+    poster: "/assets/posters/games/switch/the-grinch-2-saving-christmas.jpg",
+    theaterEnabled: false,
+    addedAt: "2027-01-01T00:27:52.869Z"
+  },
+
+  {
+    id: "sonic-origins-plus",
+    title: "Sonic Origins Plus",
+    sortTitle: "Sonic Origins Plus",
+    platform: "switch",
+    release: "2023",
+    publisher: "Sega",
+    developer: "Sonic Team, Headcannon",
+    genre: "Platform, Puzzle, Racing, Pinball, Adventure, Arcade",
+    players: "Unknown",
+    rating: "Unknown",
+    collection: "Sonic The Hedgehog",
+    ownership: ["disc"],
+    poster: "/assets/posters/games/switch/sonic-origins-plus.jpg",
+    theaterEnabled: false,
+    addedAt: "2027-01-01T00:28:49.202Z"
+  },
+
+  {
+    id: "gabbys-dollhouse-ready-to-party",
+    title: "Gabby's Dollhouse: Ready to Party",
+    sortTitle: "Gabbys Dollhouse Ready to Party",
+    platform: "switch",
+    release: "2025",
+    publisher: "Outright Games",
+    developer: "Unknown",
+    genre: "Platform, Adventure",
+    players: "Unknown",
+    rating: "Unknown",
+    collection: "Gabby’s Dollhouse",
+    ownership: ["disc"],
+    poster: "/assets/posters/games/switch/gabbys-dollhouse-ready-to-party.jpg",
+    theaterEnabled: false,
+    addedAt: "2027-01-01T00:29:16.305Z"
+  },
+
+  {
+    id: "game-builder-garage",
+    title: "Game Builder Garage",
+    sortTitle: "Game Builder Garage",
+    platform: "switch",
+    release: "2021",
+    publisher: "Nintendo",
+    developer: "Nintendo",
+    genre: "Unknown",
+    players: "Unknown",
+    rating: "Unknown",
+    collection: "Game Builder Garage",
+    ownership: ["disc"],
+    poster: "/assets/posters/games/switch/game-builder-garage.jpg",
+    theaterEnabled: false,
+    addedAt: "2027-01-01T00:29:50.712Z"
   }
 ];
 
