@@ -1262,6 +1262,24 @@ const ps5Games = [
     poster: "/assets/posters/games/ps5/astros-playroom.jpg",
     theaterEnabled: true,
     addedAt: "2027-01-01T18:42:39.524Z"
+  },
+
+  {
+    id: "deep-rock-galactic",
+    title: "Deep Rock Galactic",
+    sortTitle: "Deep Rock Galactic",
+    platform: "ps5",
+    release: "2020",
+    publisher: "Coffee Stain Publishing",
+    developer: "Ghost Ship Games",
+    genre: "Shooter, Adventure, Indie",
+    players: "Unknown",
+    rating: "Unknown",
+    collection: "Deep Rock Galactic",
+    ownership: ["digital"],
+    poster: "/assets/posters/games/ps5/deep-rock-galactic.jpg",
+    theaterEnabled: true,
+    addedAt: "2027-01-01T18:43:57.817Z"
   }
 ];
 
