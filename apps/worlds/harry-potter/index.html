@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08131a">
+<title>Harry Potter · JFT Worlds</title>
+<link rel="stylesheet" href="../shell.css?v=1">
+<link rel="stylesheet" href="world.css">
+</head><body class="world-page">
+<header class="world-header">
+  <a class="world-logo" href="../../../index.html" aria-label="JFT Home">
+    <img src="../../collection/icons/icon-192.png" alt="">
+    <span><small>Jockisch Family Theater</small>Harry Potter</span>
+  </a>
+  <span class="world-count">JFT Worlds &nbsp; / &nbsp; Wizarding World</span>
+</header>
+<main>
+  <section class="lake">
+    <div class="intro">
+      <small>✦ &nbsp; The Wizarding World</small>
+      <h1>Harry Potter</h1>
+      <p id="invitation">Start with Harry’s first letter from Hogwarts or travel back to Newt Scamander’s New York.</p>
+      <button id="start">Begin the journey →</button>
+    </div>
+  </section>
+  <nav aria-label="Explore the Wizarding World">
+    <button data-tab="films" aria-pressed="true">Films</button>
+    <button data-tab="games" aria-pressed="false">Games</button>
+    <button data-tab="more" aria-pressed="false">TV &amp; extras</button>
+  </nav>
+  <div id="options">
+    <div><label for="order">Viewing order</label>
+    <select id="order"><option value="release">Release order</option><option value="story">Story order</option></select></div>
+    <span id="progress" aria-live="polite"></span>
+  </div>
+  <div id="shelves"></div>
+</main>
+<a class="world-back" href="../index.html" aria-label="Back to JFT Worlds">← Back</a>
+<dialog aria-labelledby="title"><form method="dialog"><button aria-label="Close">×</button></form><div id="details"></div></dialog>
+<script src="../../../library/movies/movie-library.js"></script>
+<script src="world.js"></script>
+</body></html>
