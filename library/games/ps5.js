@@ -1244,6 +1244,24 @@ const ps5Games = [
     poster: "/assets/posters/games/ps5/godfall.jpg",
     theaterEnabled: true,
     addedAt: "2027-01-01T18:26:57.776Z"
+  },
+
+  {
+    id: "astros-playroom",
+    title: "Astro's Playroom",
+    sortTitle: "Astros Playroom",
+    platform: "ps5",
+    release: "2020",
+    publisher: "Sony Interactive Entertainment",
+    developer: "Team Asobi",
+    genre: "Platform, Adventure",
+    players: "Unknown",
+    rating: "Unknown",
+    collection: "Astro",
+    ownership: ["digital"],
+    poster: "/assets/posters/games/ps5/astros-playroom.jpg",
+    theaterEnabled: true,
+    addedAt: "2027-01-01T18:42:39.524Z"
   }
 ];
 
