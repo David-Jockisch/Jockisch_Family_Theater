@@ -1205,11 +1205,29 @@ function detailRow(label, value) {
 function renderPlaytime(game) {
   const data = playtimeFor(game);
   if (!data) return "";
-  const rows = [["Main story",data.mainStory],["Main + extras",data.mainPlusExtras],["Completionist",data.completionist]]
-    .map(([label,hours])=>detailRow(label,formatHours(hours))).join("");
+  const estimates = [
+    {label:"Main story", hours:data.mainStory, style:"story"},
+    {label:"Main + extras", hours:data.mainPlusExtras, style:"extras"},
+    {label:"Completionist", hours:data.completionist, style:"complete"}
+  ].filter(item => formatHours(item.hours));
+  if (!estimates.length) return "";
+  const maxHours = Math.max(...estimates.map(item => item.hours));
+  const tiles = estimates.map(({label,hours,style}) => {
+    const display = formatHours(hours).replace(/ h$/, "");
+    const width = Math.min(100, hours / maxHours * 100).toFixed(2);
+    return `<div class="playtime-metric playtime-metric--${style}">
+      <dt>${label}</dt>
+      <dd><span class="playtime-value">${display}</span><span class="playtime-unit">h</span></dd>
+      <div class="playtime-track" aria-hidden="true"><span style="--playtime-width:${width}%"></span></div>
+    </div>`;
+  }).join("");
   const source = typeof data.slug === "string" && /^[a-z0-9-]+$/.test(data.slug)
     ? "https://www.igdb.com/games/"+data.slug : "https://www.igdb.com/";
-  return `<section class="game-playtime"><h3>How Long to Beat</h3><dl class="game-detail-list">${rows}</dl><p class="playtime-source">Community estimates · <a href="${source}" target="_blank" rel="noopener noreferrer">IGDB</a></p></section>`;
+  return `<section class="game-playtime" aria-label="How Long to Beat">
+    <header class="playtime-heading"><span class="playtime-clock" aria-hidden="true"></span><h3>How Long to Beat</h3></header>
+    <dl class="playtime-metrics">${tiles}</dl>
+    <footer class="playtime-source"><span>Community estimates</span><a href="${source}" target="_blank" rel="noopener noreferrer">IGDB <span aria-hidden="true">↗</span></a></footer>
+  </section>`;
 }
 
 function showGameDetail(game, versions = game.versions, selected = 0) {
@@ -1223,7 +1241,8 @@ function showGameDetail(game, versions = game.versions, selected = 0) {
       <div class="detail-content"><img class="detail-poster" src="${poster}" alt="${title}">
         <div class="detail-copy"><h2>${title}</h2><p class="detail-edition">${escapeHtml(platformName)}</p>
           <div class="detail-meta">${game.release ? `<span>${escapeHtml(game.release)}</span>` : ""}${game.rating ? `<span>${escapeHtml(game.rating)}</span>` : ""}${game.players ? `<span>${escapeHtml(game.players)} Players</span>` : ""}</div>
-          <dl class="game-detail-list">${detailRow("Platform", platformName)}${detailRow("Genre", valueList(game.genre).join(", "))}${detailRow("Developer", game.developer)}${detailRow("Publisher", game.publisher)}${detailRow("Collection", game.collection)}${detailRow("Ownership", ownership)}${detailRow("Included with", game.access)}</dl>${renderPlaytime(game)}
+          ${renderPlaytime(game)}
+          <dl class="game-detail-list">${detailRow("Platform", platformName)}${detailRow("Genre", valueList(game.genre).join(", "))}${detailRow("Developer", game.developer)}${detailRow("Publisher", game.publisher)}${detailRow("Collection", game.collection)}${detailRow("Ownership", ownership)}${detailRow("Included with", game.access)}</dl>
         </div><div class="detail-actions">${game.store && game.access ? `<a class="back-button" href="${escapeHtml(game.store)}" target="_blank" rel="noopener noreferrer">Open store</a>` : ""}</div>
       </div></article>`;
   if (versions?.length > 1) {
@@ -1242,7 +1261,7 @@ function showGameDetail(game, versions = game.versions, selected = 0) {
       gameDetail.querySelector("select").focus({preventScroll:true});
     };
     label.append(select);
-    gameDetail.querySelector(".game-detail-list").before(label);
+    (gameDetail.querySelector(".game-playtime") || gameDetail.querySelector(".game-detail-list")).before(label);
   }
   showView(gameDetailView, "games");
 }
