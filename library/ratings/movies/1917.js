@@ -1,127 +1,159 @@
 module.exports = {
-  info: {
-    id: "1917",
-    title: "1917",
-    collection: "1917",
-    franchise: "1917",
-    boothGroup: "1917",
-    edition: "4K",
-    year: "2019",
-    rating: "R",
-    runtime: "1hr 59min"
+  "info": {
+    "id": "1917",
+    "title": "1917",
+    "collection": "1917",
+    "franchise": "1917",
+    "boothGroup": "1917",
+    "edition": "4K",
+    "year": "2019",
+    "rating": "R",
+    "runtime": "1hr 59min"
   },
-
-  rating: {
-    score: 9.8,
-    classification: "Reference Presentation",
-    tagline: "A masterclass in cinematic immersion that fully showcases the capabilities of a premium home theater.",
-    why: [
-      "Reference-quality native 4K image with extraordinary fine detail.",
-      "Outstanding HDR presentation featuring exceptional contrast, natural highlights, and incredible nighttime imagery.",
-      "Reference Dolby Atmos mix with seamless environmental immersion and precise object placement.",
-      "Exceptional dynamic range keeps quiet moments intimate while allowing action sequences to explode with breathtaking realism.",
-      "Deep, controlled bass enhances artillery, explosions, and environmental effects without overpowering the soundtrack.",
-      "One of the finest examples of technical filmmaking available on 4K Ultra HD Blu-ray."
+  "about": {
+    "synopsis": "Two British soldiers must cross enemy territory to stop an attack that would send hundreds of men, including one soldier’s brother, into a trap.",
+    "tone": "The camera stays close through long stretches of silence and sudden chaos.",
+    "themes": "Duty, grief and the worth of a single life.",
+    "beforeYouWatch": "This stands alone. A quick explanation of trench warfare helps make sense of the ground between the armies.",
+    "creditsScenes": "No extra scenes during or after the credits."
+  },
+  "biblicalDiscernment": {
+    "overview": "The hardest moments come when the shooting stops. The camera lingers on wounds and stays beside a frightened, dying soldier.",
+    "familySuitability": "Reserve for mature viewers. A child who handles action movies may still struggle with the time spent watching someone die.",
+    "language": "More than a dozen F-words, frequent British curses and repeated misuse of God’s and Jesus’ names throughout the mission.",
+    "violence": "Bodies and animal carcasses litter the route. A wounded hand sinks into a corpse. A stabbing causes heavy bleeding, and a strangling plays out up close.",
+    "frighteningScenes": "A tunnel collapses around the men. A crashing plane comes straight toward them, and sudden gunfire repeatedly breaks the quiet.",
+    "sexualContent": "One crude joke about masturbation follows a hand injury.",
+    "nudity": "Christian Spotlight reports no nudity.",
+    "substances": "Soldiers smoke cigarettes and a pipe, share liquor and talk about trading a medal for wine.",
+    "spiritualThemes": "A soldier sings about heaven and reunion with loved ones. Ruined churches and bells place that hope amid visible loss.",
+    "lgbtInfluence": "The guides describe the soldiers as friends. They don’t establish whether there is other LGBT representation.",
+    "severity": {
+      "language": "Heavy",
+      "violence": "Heavy",
+      "frighteningScenes": "Heavy",
+      "sexualContent": "Mild",
+      "nudity": "None",
+      "substances": "Mild",
+      "spiritualThemes": "Mild",
+      "lgbtInfluence": "Unknown"
+    },
+    "biblicalVirtues": "The men try to pull an enemy pilot from danger. Schofield also takes time to help a woman caring for a baby while his own mission is urgent.",
+    "conflictingWorldviews": "Battle encourages men to see a uniform before a person. The rescue tests whether showing mercy is still right when it puts you at risk.",
+    "ageGuidance": [
+      {
+        "age": "0–6",
+        "recommendation": "Skip",
+        "reason": "Close views of bodies can be frightening even without the sound."
+      },
+      {
+        "age": "7–9",
+        "recommendation": "Wait",
+        "reason": "Being buried alive and sudden attacks leave little room to recover."
+      },
+      {
+        "age": "10–12",
+        "recommendation": "Hold off",
+        "reason": "The prolonged death and graphic injuries go well beyond a history lesson."
+      },
+      {
+        "age": "Teens",
+        "recommendation": "Watch together if mature",
+        "reason": "Prepare older teens for the blood loss and talk afterward about helplessness."
+      },
+      {
+        "age": "Adults",
+        "recommendation": "Consider grief triggers",
+        "reason": "Watching a young man die in a friend’s arms may be especially difficult after a recent loss."
+      }
+    ],
+    "scripture": [
+      {
+        "reference": "John 15:13",
+        "explanation": "Jesus describes giving one’s life for friends as the greatest love. The messengers risk theirs for men they may never meet."
+      },
+      {
+        "reference": "Romans 12:21",
+        "explanation": "Paul calls believers to overcome evil with good. Helping an enemy is one way to resist letting war decide whom we care for."
+      }
+    ],
+    "discussionQuestions": [
+      "What would make you stop to help someone when you were already racing to help others?",
+      "Why might a song about going home matter so much to these soldiers?"
+    ],
+    "skipGuide": []
+  },
+  "demo": {
+    "scenes": [
+      {
+        "title": "Planes over the farm",
+        "category": [
+          "Dolby Atmos",
+          "Movement"
+        ],
+        "cue": "At the abandoned farm, the men watch a dogfight.",
+        "listenFor": "Follow the engines overhead as the distant fight suddenly gets close. Stop before the wreck for a less graphic demonstration.",
+        "lookFor": "Track the aircraft against the pale sky as it grows from a speck to a threat.",
+        "equipment": [
+          "Atmos height speakers",
+          "Surrounds",
+          "4K display"
+        ],
+        "spoilerRisk": "Moderate"
+      },
+      {
+        "title": "Flares over Écoust",
+        "category": [
+          "HDR",
+          "Shadow detail"
+        ],
+        "cue": "Start as flares light the ruined town at night.",
+        "listenFor": "Compare the space around isolated shots with the swell of the music.",
+        "lookFor": "Watch shadows sweep across broken walls as each flare falls. Look for masonry detail between pools of light.",
+        "equipment": [
+          "HDR display",
+          "Surrounds"
+        ],
+        "spoilerRisk": "Moderate"
+      }
     ]
   },
-
-  theater: {
-    overview:
-      "1917 is one of the premier home theater experiences available on physical media. Roger Deakins' breathtaking cinematography, combined with an exceptional Dolby Atmos soundtrack and reference-quality HDR presentation, creates an experience that consistently blurs the line between watching a film and feeling present within it. Every technical element works together in harmony, making this one of the definitive demonstration discs for a dedicated home theater.",
-
-    picture:
-      "Captured digitally at extremely high resolution and presented with remarkable clarity, the image is razor sharp while maintaining a natural cinematic appearance. Fine textures, uniforms, facial detail, and landscapes remain stunning throughout the film with virtually no distracting artifacts.",
-
-    hdr:
-      "HDR is exceptional from beginning to end. Bright daylight sequences display incredible realism, while nighttime scenes showcase remarkable shadow detail and specular highlights. The famous burning village sequence is among the finest HDR demonstrations currently available on disc.",
-
-    audio:
-      "The Dolby Atmos mix is reference quality. Environmental sounds constantly envelop the listening position while overhead channels are used naturally for aircraft, debris, weather, collapsing structures, and battlefield ambience. Every effect serves the story while creating an extraordinary sense of space.",
-
-    bass:
-      "Bass is deep, authoritative, and exceptionally well-controlled. Artillery fire, explosions, collapsing buildings, and distant shell impacts deliver satisfying low-frequency energy while remaining perfectly integrated into the soundtrack.",
-
-    replayValue:
-      "Although emotionally intense, 1917 remains highly rewatchable because of its extraordinary technical presentation. It consistently rewards repeat viewings as additional visual and audio details become apparent.",
-
-    demoValue:
-      "One of the defining demo discs of the 4K Ultra HD format. It excels in virtually every technical category and belongs in every serious home theater collection."
-  },
-
-  biblicalDiscernment: {
-    disclaimer:
-      "This section is provided for family awareness only and does not affect the JFT Score.",
-
-    overview:
-      "1917 presents a realistic depiction of World War I and contains frequent battlefield violence, strong language, disturbing injuries, and emotionally difficult subject matter. At its heart, however, the story emphasizes courage, sacrifice, perseverance, and the value of every human life.",
-
-    violence:
-      "Frequent realistic wartime violence including gunfire, explosions, hand-to-hand combat, dead soldiers, blood, graphic injuries, and several emotionally intense scenes. While never excessively gratuitous, the violence is realistic and often sobering.",
-
-    language:
-      "Frequent strong language consistent with soldiers in combat, including multiple uses of the strongest profanity.",
-
-    sexualContent:
-      "None of significance.",
-
-    nudity:
-      "None.",
-
-    substances:
-      "Occasional smoking and alcohol use consistent with the historical setting.",
-
-    lgbtInfluence:
-      "",
-
-    spiritualThemes:
-      "The film contains themes of mortality, hope, compassion, and self-sacrifice. While explicit religious content is minimal, the story continually reflects the value of serving others despite overwhelming personal cost.",
-
-    biblicalVirtues:
-      "Strong themes of sacrificial love, courage, perseverance, humility, compassion, obedience to duty, friendship, and placing the lives of others above one's own.",
-
-    familySuitability:
-      "Best suited for mature teenagers and adults due to realistic war violence, disturbing imagery, and strong language."
-  },
-
-  ownership: {
-    bestEdition: "4K Ultra HD Blu-ray",
-    why:
-      "The 4K Ultra HD Blu-ray is unquestionably the definitive home presentation. The combination of native 4K resolution, reference HDR, and one of the finest Dolby Atmos soundtracks available makes it a substantial improvement over the standard Blu-ray."
-  },
-
-  demo: [
-    {
-      timestamp: "00:15:30",
-      category: ["Picture Quality", "Overall Showcase"],
-      description:
-        "The opening journey across No Man's Land immediately demonstrates extraordinary image detail, natural color reproduction, and immersive cinematography."
-    },
-    {
-      timestamp: "00:38:30",
-      category: ["Dolby Atmos", "Surround Immersion", "Bass"],
-      description:
-        "The abandoned farmhouse and aerial combat sequence delivers convincing overhead movement, dynamic surround activity, and impactful bass."
-    },
-    {
-      timestamp: "01:15:00",
-      category: ["Dolby Vision", "Contrast", "Overall Showcase"],
-      description:
-        "The nighttime village illuminated by flares is one of the finest HDR demonstrations available, combining extraordinary contrast, specular highlights, and cinematic atmosphere."
-    },
-    {
-      timestamp: "01:32:00",
-      category: ["Dolby Atmos", "Dynamic Range", "Bass"],
-      description:
-        "The river escape and waterfall sequence showcases exceptional dynamic range, enveloping environmental audio, and deep, controlled low-frequency effects."
-    },
-    {
-      timestamp: "01:49:30",
-      category: ["Overall Showcase", "Dolby Atmos", "Picture Quality"],
-      description:
-        "The climactic battlefield run combines breathtaking cinematography, expansive Atmos immersion, powerful dynamics, and emotional impact into one of the defining home theater scenes available on disc."
-    }
-  ],
-
-  finalThoughts:
-    "1917 is a reference-quality home theater experience and one of the finest 4K Ultra HD releases ever produced. Every aspect of its presentation—from Roger Deakins' stunning cinematography to Thomas Newman's emotionally powerful score and the immersive Dolby Atmos mix—works together to create an unforgettable technical showcase. It stands alongside Dune: Part Two and Top Gun: Maverick as one of the benchmark discs in the Jockisch Family Theater Reference Library and is essential for anyone seeking to experience what a premium home theater is truly capable of."
+  "editorial": {
+    "version": "3.0",
+    "layout": "family-guide-v1",
+    "sources": [
+      {
+        "label": "Plugged In • Language, faith and injuries",
+        "url": "https://www.pluggedin.com/movie-reviews/1917-2019/"
+      },
+      {
+        "label": "Kids-In-Mind • Violence and sexual reference",
+        "url": "https://kids-in-mind.com/n/1917-parents-guide-movie-review-rating.htm"
+      },
+      {
+        "label": "Christian Spotlight • Nudity",
+        "url": "https://christiananswers.net/spotlight/movies/2019/19172019.html"
+      },
+      {
+        "label": "AVForums • UHD night photography and sound",
+        "url": "https://www.avforums.com/reviews/1917-4k-blu-ray-review.17591/"
+      },
+      {
+        "label": "Why So Blu • UHD aircraft and height effects",
+        "url": "https://whysoblu.com/1917-4k-uhd-blu-ray-review/"
+      },
+      {
+        "label": "AfterCredits • Credits check",
+        "url": "https://aftercredits.com/2019/12/1917-2019/"
+      },
+      {
+        "label": "CSB • John 15:13",
+        "url": "https://www.biblegateway.com/passage/?search=John+15%3A13&version=CSB"
+      },
+      {
+        "label": "CSB • Romans 12:21",
+        "url": "https://www.biblegateway.com/passage/?search=Romans+12%3A21&version=CSB"
+      }
+    ]
+  }
 };
